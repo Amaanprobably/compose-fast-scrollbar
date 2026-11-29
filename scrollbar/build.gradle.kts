@@ -12,6 +12,12 @@ version = "0.2.2"
 
 kotlin {
     explicitApi()
+
+    // Keeps the public API in dump files under scrollbar/api, so every change to it shows up in
+    // review. After an intended change, run ./gradlew :scrollbar:updateKotlinAbi and commit the
+    // dumps with it; checkKotlinAbi (also part of `check`) fails on any change that isn't in them.
+    @OptIn(org.jetbrains.kotlin.gradle.dsl.abi.ExperimentalAbiValidation::class)
+    abiValidation()
     android {
         namespace = "io.github.amaanprobably.scrollbar"
         compileSdk {

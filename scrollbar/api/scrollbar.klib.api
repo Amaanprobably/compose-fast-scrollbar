@@ -1,0 +1,246 @@
+// Klib ABI Dump
+// Targets: [iosArm64, iosSimulatorArm64]
+// Rendering settings:
+// - Signature version: 2
+// - Show manifest properties: true
+// - Show declarations: true
+
+// Library unique name: <io.github.amaanprobably:scrollbar>
+final enum class io.github.amaanprobably.scrollbar/ScrollbarEdge : kotlin/Enum<io.github.amaanprobably.scrollbar/ScrollbarEdge> { // io.github.amaanprobably.scrollbar/ScrollbarEdge|null[0]
+    enum entry End // io.github.amaanprobably.scrollbar/ScrollbarEdge.End|null[0]
+    enum entry Start // io.github.amaanprobably.scrollbar/ScrollbarEdge.Start|null[0]
+
+    final val entries // io.github.amaanprobably.scrollbar/ScrollbarEdge.entries|#static{}entries[0]
+        final fun <get-entries>(): kotlin.enums/EnumEntries<io.github.amaanprobably.scrollbar/ScrollbarEdge> // io.github.amaanprobably.scrollbar/ScrollbarEdge.entries.<get-entries>|<get-entries>#static(){}[0]
+
+    final fun valueOf(kotlin/String): io.github.amaanprobably.scrollbar/ScrollbarEdge // io.github.amaanprobably.scrollbar/ScrollbarEdge.valueOf|valueOf#static(kotlin.String){}[0]
+    final fun values(): kotlin/Array<io.github.amaanprobably.scrollbar/ScrollbarEdge> // io.github.amaanprobably.scrollbar/ScrollbarEdge.values|values#static(){}[0]
+}
+
+final enum class io.github.amaanprobably.scrollbar/ScrollbarVisibility : kotlin/Enum<io.github.amaanprobably.scrollbar/ScrollbarVisibility> { // io.github.amaanprobably.scrollbar/ScrollbarVisibility|null[0]
+    enum entry Always // io.github.amaanprobably.scrollbar/ScrollbarVisibility.Always|null[0]
+    enum entry AutoHide // io.github.amaanprobably.scrollbar/ScrollbarVisibility.AutoHide|null[0]
+
+    final val entries // io.github.amaanprobably.scrollbar/ScrollbarVisibility.entries|#static{}entries[0]
+        final fun <get-entries>(): kotlin.enums/EnumEntries<io.github.amaanprobably.scrollbar/ScrollbarVisibility> // io.github.amaanprobably.scrollbar/ScrollbarVisibility.entries.<get-entries>|<get-entries>#static(){}[0]
+
+    final fun valueOf(kotlin/String): io.github.amaanprobably.scrollbar/ScrollbarVisibility // io.github.amaanprobably.scrollbar/ScrollbarVisibility.valueOf|valueOf#static(kotlin.String){}[0]
+    final fun values(): kotlin/Array<io.github.amaanprobably.scrollbar/ScrollbarVisibility> // io.github.amaanprobably.scrollbar/ScrollbarVisibility.values|values#static(){}[0]
+}
+
+final enum class io.github.amaanprobably.scrollbar/TrackExtent : kotlin/Enum<io.github.amaanprobably.scrollbar/TrackExtent> { // io.github.amaanprobably.scrollbar/TrackExtent|null[0]
+    enum entry Full // io.github.amaanprobably.scrollbar/TrackExtent.Full|null[0]
+    enum entry UpToThumb // io.github.amaanprobably.scrollbar/TrackExtent.UpToThumb|null[0]
+
+    final val entries // io.github.amaanprobably.scrollbar/TrackExtent.entries|#static{}entries[0]
+        final fun <get-entries>(): kotlin.enums/EnumEntries<io.github.amaanprobably.scrollbar/TrackExtent> // io.github.amaanprobably.scrollbar/TrackExtent.entries.<get-entries>|<get-entries>#static(){}[0]
+
+    final fun valueOf(kotlin/String): io.github.amaanprobably.scrollbar/TrackExtent // io.github.amaanprobably.scrollbar/TrackExtent.valueOf|valueOf#static(kotlin.String){}[0]
+    final fun values(): kotlin/Array<io.github.amaanprobably.scrollbar/TrackExtent> // io.github.amaanprobably.scrollbar/TrackExtent.values|values#static(){}[0]
+}
+
+final enum class io.github.amaanprobably.scrollbar/TrackFit : kotlin/Enum<io.github.amaanprobably.scrollbar/TrackFit> { // io.github.amaanprobably.scrollbar/TrackFit|null[0]
+    enum entry Repeat // io.github.amaanprobably.scrollbar/TrackFit.Repeat|null[0]
+    enum entry Stretch // io.github.amaanprobably.scrollbar/TrackFit.Stretch|null[0]
+
+    final val entries // io.github.amaanprobably.scrollbar/TrackFit.entries|#static{}entries[0]
+        final fun <get-entries>(): kotlin.enums/EnumEntries<io.github.amaanprobably.scrollbar/TrackFit> // io.github.amaanprobably.scrollbar/TrackFit.entries.<get-entries>|<get-entries>#static(){}[0]
+
+    final fun valueOf(kotlin/String): io.github.amaanprobably.scrollbar/TrackFit // io.github.amaanprobably.scrollbar/TrackFit.valueOf|valueOf#static(kotlin.String){}[0]
+    final fun values(): kotlin/Array<io.github.amaanprobably.scrollbar/TrackFit> // io.github.amaanprobably.scrollbar/TrackFit.values|values#static(){}[0]
+}
+
+sealed interface io.github.amaanprobably.scrollbar/ThumbAppearance { // io.github.amaanprobably.scrollbar/ThumbAppearance|null[0]
+    final class Icon : io.github.amaanprobably.scrollbar/ThumbAppearance { // io.github.amaanprobably.scrollbar/ThumbAppearance.Icon|null[0]
+        constructor <init>(androidx.compose.ui.graphics.painter/Painter, androidx.compose.ui.unit/DpSize, androidx.compose.ui.graphics.painter/Painter = ..., androidx.compose.ui.graphics/Color = ..., kotlin/Float = ...) // io.github.amaanprobably.scrollbar/ThumbAppearance.Icon.<init>|<init>(androidx.compose.ui.graphics.painter.Painter;androidx.compose.ui.unit.DpSize;androidx.compose.ui.graphics.painter.Painter;androidx.compose.ui.graphics.Color;kotlin.Float){}[0]
+
+        final val idle // io.github.amaanprobably.scrollbar/ThumbAppearance.Icon.idle|{}idle[0]
+            final fun <get-idle>(): androidx.compose.ui.graphics.painter/Painter // io.github.amaanprobably.scrollbar/ThumbAppearance.Icon.idle.<get-idle>|<get-idle>(){}[0]
+        final val pressed // io.github.amaanprobably.scrollbar/ThumbAppearance.Icon.pressed|{}pressed[0]
+            final fun <get-pressed>(): androidx.compose.ui.graphics.painter/Painter // io.github.amaanprobably.scrollbar/ThumbAppearance.Icon.pressed.<get-pressed>|<get-pressed>(){}[0]
+        final val pressedScale // io.github.amaanprobably.scrollbar/ThumbAppearance.Icon.pressedScale|{}pressedScale[0]
+            final fun <get-pressedScale>(): kotlin/Float // io.github.amaanprobably.scrollbar/ThumbAppearance.Icon.pressedScale.<get-pressedScale>|<get-pressedScale>(){}[0]
+        final val size // io.github.amaanprobably.scrollbar/ThumbAppearance.Icon.size|{}size[0]
+            final fun <get-size>(): androidx.compose.ui.unit/DpSize // io.github.amaanprobably.scrollbar/ThumbAppearance.Icon.size.<get-size>|<get-size>(){}[0]
+        final val tint // io.github.amaanprobably.scrollbar/ThumbAppearance.Icon.tint|{}tint[0]
+            final fun <get-tint>(): androidx.compose.ui.graphics/Color // io.github.amaanprobably.scrollbar/ThumbAppearance.Icon.tint.<get-tint>|<get-tint>(){}[0]
+    }
+
+    final object Bar : io.github.amaanprobably.scrollbar/ThumbAppearance { // io.github.amaanprobably.scrollbar/ThumbAppearance.Bar|null[0]
+        final fun equals(kotlin/Any?): kotlin/Boolean // io.github.amaanprobably.scrollbar/ThumbAppearance.Bar.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // io.github.amaanprobably.scrollbar/ThumbAppearance.Bar.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // io.github.amaanprobably.scrollbar/ThumbAppearance.Bar.toString|toString(){}[0]
+    }
+
+    final object Capsule : io.github.amaanprobably.scrollbar/ThumbAppearance { // io.github.amaanprobably.scrollbar/ThumbAppearance.Capsule|null[0]
+        final fun equals(kotlin/Any?): kotlin/Boolean // io.github.amaanprobably.scrollbar/ThumbAppearance.Capsule.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // io.github.amaanprobably.scrollbar/ThumbAppearance.Capsule.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // io.github.amaanprobably.scrollbar/ThumbAppearance.Capsule.toString|toString(){}[0]
+    }
+}
+
+sealed interface io.github.amaanprobably.scrollbar/ThumbSizing { // io.github.amaanprobably.scrollbar/ThumbSizing|null[0]
+    final class Fixed : io.github.amaanprobably.scrollbar/ThumbSizing { // io.github.amaanprobably.scrollbar/ThumbSizing.Fixed|null[0]
+        constructor <init>(androidx.compose.ui.unit/Dp = ...) // io.github.amaanprobably.scrollbar/ThumbSizing.Fixed.<init>|<init>(androidx.compose.ui.unit.Dp){}[0]
+
+        final val length // io.github.amaanprobably.scrollbar/ThumbSizing.Fixed.length|{}length[0]
+            final fun <get-length>(): androidx.compose.ui.unit/Dp // io.github.amaanprobably.scrollbar/ThumbSizing.Fixed.length.<get-length>|<get-length>(){}[0]
+    }
+
+    final class Proportional : io.github.amaanprobably.scrollbar/ThumbSizing { // io.github.amaanprobably.scrollbar/ThumbSizing.Proportional|null[0]
+        constructor <init>(androidx.compose.ui.unit/Dp = ..., kotlin/Float = ..., kotlin/Boolean = ...) // io.github.amaanprobably.scrollbar/ThumbSizing.Proportional.<init>|<init>(androidx.compose.ui.unit.Dp;kotlin.Float;kotlin.Boolean){}[0]
+
+        final val maxLengthFraction // io.github.amaanprobably.scrollbar/ThumbSizing.Proportional.maxLengthFraction|{}maxLengthFraction[0]
+            final fun <get-maxLengthFraction>(): kotlin/Float // io.github.amaanprobably.scrollbar/ThumbSizing.Proportional.maxLengthFraction.<get-maxLengthFraction>|<get-maxLengthFraction>(){}[0]
+        final val minLength // io.github.amaanprobably.scrollbar/ThumbSizing.Proportional.minLength|{}minLength[0]
+            final fun <get-minLength>(): androidx.compose.ui.unit/Dp // io.github.amaanprobably.scrollbar/ThumbSizing.Proportional.minLength.<get-minLength>|<get-minLength>(){}[0]
+        final val smoothed // io.github.amaanprobably.scrollbar/ThumbSizing.Proportional.smoothed|{}smoothed[0]
+            final fun <get-smoothed>(): kotlin/Boolean // io.github.amaanprobably.scrollbar/ThumbSizing.Proportional.smoothed.<get-smoothed>|<get-smoothed>(){}[0]
+    }
+
+    final object Automatic : io.github.amaanprobably.scrollbar/ThumbSizing { // io.github.amaanprobably.scrollbar/ThumbSizing.Automatic|null[0]
+        final fun equals(kotlin/Any?): kotlin/Boolean // io.github.amaanprobably.scrollbar/ThumbSizing.Automatic.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // io.github.amaanprobably.scrollbar/ThumbSizing.Automatic.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // io.github.amaanprobably.scrollbar/ThumbSizing.Automatic.toString|toString(){}[0]
+    }
+}
+
+sealed interface io.github.amaanprobably.scrollbar/TrackAppearance { // io.github.amaanprobably.scrollbar/TrackAppearance|null[0]
+    final class Image : io.github.amaanprobably.scrollbar/TrackAppearance { // io.github.amaanprobably.scrollbar/TrackAppearance.Image|null[0]
+        constructor <init>(androidx.compose.ui.graphics.painter/Painter, androidx.compose.ui.unit/Dp, io.github.amaanprobably.scrollbar/TrackExtent = ..., io.github.amaanprobably.scrollbar/TrackFit = ..., androidx.compose.ui.unit/Dp = ..., androidx.compose.ui.graphics/Color = ...) // io.github.amaanprobably.scrollbar/TrackAppearance.Image.<init>|<init>(androidx.compose.ui.graphics.painter.Painter;androidx.compose.ui.unit.Dp;io.github.amaanprobably.scrollbar.TrackExtent;io.github.amaanprobably.scrollbar.TrackFit;androidx.compose.ui.unit.Dp;androidx.compose.ui.graphics.Color){}[0]
+
+        final val extent // io.github.amaanprobably.scrollbar/TrackAppearance.Image.extent|{}extent[0]
+            final fun <get-extent>(): io.github.amaanprobably.scrollbar/TrackExtent // io.github.amaanprobably.scrollbar/TrackAppearance.Image.extent.<get-extent>|<get-extent>(){}[0]
+        final val fit // io.github.amaanprobably.scrollbar/TrackAppearance.Image.fit|{}fit[0]
+            final fun <get-fit>(): io.github.amaanprobably.scrollbar/TrackFit // io.github.amaanprobably.scrollbar/TrackAppearance.Image.fit.<get-fit>|<get-fit>(){}[0]
+        final val painter // io.github.amaanprobably.scrollbar/TrackAppearance.Image.painter|{}painter[0]
+            final fun <get-painter>(): androidx.compose.ui.graphics.painter/Painter // io.github.amaanprobably.scrollbar/TrackAppearance.Image.painter.<get-painter>|<get-painter>(){}[0]
+        final val thickness // io.github.amaanprobably.scrollbar/TrackAppearance.Image.thickness|{}thickness[0]
+            final fun <get-thickness>(): androidx.compose.ui.unit/Dp // io.github.amaanprobably.scrollbar/TrackAppearance.Image.thickness.<get-thickness>|<get-thickness>(){}[0]
+        final val tileLength // io.github.amaanprobably.scrollbar/TrackAppearance.Image.tileLength|{}tileLength[0]
+            final fun <get-tileLength>(): androidx.compose.ui.unit/Dp // io.github.amaanprobably.scrollbar/TrackAppearance.Image.tileLength.<get-tileLength>|<get-tileLength>(){}[0]
+        final val tint // io.github.amaanprobably.scrollbar/TrackAppearance.Image.tint|{}tint[0]
+            final fun <get-tint>(): androidx.compose.ui.graphics/Color // io.github.amaanprobably.scrollbar/TrackAppearance.Image.tint.<get-tint>|<get-tint>(){}[0]
+    }
+
+    final class Line : io.github.amaanprobably.scrollbar/TrackAppearance { // io.github.amaanprobably.scrollbar/TrackAppearance.Line|null[0]
+        constructor <init>(androidx.compose.ui.graphics/Color = ..., androidx.compose.ui.unit/Dp = ..., io.github.amaanprobably.scrollbar/TrackExtent = ...) // io.github.amaanprobably.scrollbar/TrackAppearance.Line.<init>|<init>(androidx.compose.ui.graphics.Color;androidx.compose.ui.unit.Dp;io.github.amaanprobably.scrollbar.TrackExtent){}[0]
+
+        final val color // io.github.amaanprobably.scrollbar/TrackAppearance.Line.color|{}color[0]
+            final fun <get-color>(): androidx.compose.ui.graphics/Color // io.github.amaanprobably.scrollbar/TrackAppearance.Line.color.<get-color>|<get-color>(){}[0]
+        final val extent // io.github.amaanprobably.scrollbar/TrackAppearance.Line.extent|{}extent[0]
+            final fun <get-extent>(): io.github.amaanprobably.scrollbar/TrackExtent // io.github.amaanprobably.scrollbar/TrackAppearance.Line.extent.<get-extent>|<get-extent>(){}[0]
+        final val thickness // io.github.amaanprobably.scrollbar/TrackAppearance.Line.thickness|{}thickness[0]
+            final fun <get-thickness>(): androidx.compose.ui.unit/Dp // io.github.amaanprobably.scrollbar/TrackAppearance.Line.thickness.<get-thickness>|<get-thickness>(){}[0]
+    }
+
+    final object None : io.github.amaanprobably.scrollbar/TrackAppearance { // io.github.amaanprobably.scrollbar/TrackAppearance.None|null[0]
+        final fun equals(kotlin/Any?): kotlin/Boolean // io.github.amaanprobably.scrollbar/TrackAppearance.None.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // io.github.amaanprobably.scrollbar/TrackAppearance.None.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // io.github.amaanprobably.scrollbar/TrackAppearance.None.toString|toString(){}[0]
+    }
+}
+
+final class io.github.amaanprobably.scrollbar/ScrollbarLabel { // io.github.amaanprobably.scrollbar/ScrollbarLabel|null[0]
+    constructor <init>(kotlin/Boolean = ..., io.github.amaanprobably.scrollbar/ScrollbarLabelStyle = ..., kotlin/Function1<kotlin/Int, kotlin/String?>) // io.github.amaanprobably.scrollbar/ScrollbarLabel.<init>|<init>(kotlin.Boolean;io.github.amaanprobably.scrollbar.ScrollbarLabelStyle;kotlin.Function1<kotlin.Int,kotlin.String?>){}[0]
+
+    final val provider // io.github.amaanprobably.scrollbar/ScrollbarLabel.provider|{}provider[0]
+        final fun <get-provider>(): kotlin/Function1<kotlin/Int, kotlin/String?> // io.github.amaanprobably.scrollbar/ScrollbarLabel.provider.<get-provider>|<get-provider>(){}[0]
+    final val sectionHaptics // io.github.amaanprobably.scrollbar/ScrollbarLabel.sectionHaptics|{}sectionHaptics[0]
+        final fun <get-sectionHaptics>(): kotlin/Boolean // io.github.amaanprobably.scrollbar/ScrollbarLabel.sectionHaptics.<get-sectionHaptics>|<get-sectionHaptics>(){}[0]
+    final val style // io.github.amaanprobably.scrollbar/ScrollbarLabel.style|{}style[0]
+        final fun <get-style>(): io.github.amaanprobably.scrollbar/ScrollbarLabelStyle // io.github.amaanprobably.scrollbar/ScrollbarLabel.style.<get-style>|<get-style>(){}[0]
+}
+
+final class io.github.amaanprobably.scrollbar/ScrollbarLabelStyle { // io.github.amaanprobably.scrollbar/ScrollbarLabelStyle|null[0]
+    constructor <init>(androidx.compose.ui.text/TextStyle = ..., androidx.compose.ui.graphics/Color = ..., androidx.compose.ui.graphics/Color = ..., androidx.compose.ui.unit/Dp = ..., androidx.compose.ui.unit/Dp = ..., androidx.compose.ui.unit/Dp = ..., androidx.compose.ui.unit/Dp = ...) // io.github.amaanprobably.scrollbar/ScrollbarLabelStyle.<init>|<init>(androidx.compose.ui.text.TextStyle;androidx.compose.ui.graphics.Color;androidx.compose.ui.graphics.Color;androidx.compose.ui.unit.Dp;androidx.compose.ui.unit.Dp;androidx.compose.ui.unit.Dp;androidx.compose.ui.unit.Dp){}[0]
+
+    final val bubbleColor // io.github.amaanprobably.scrollbar/ScrollbarLabelStyle.bubbleColor|{}bubbleColor[0]
+        final fun <get-bubbleColor>(): androidx.compose.ui.graphics/Color // io.github.amaanprobably.scrollbar/ScrollbarLabelStyle.bubbleColor.<get-bubbleColor>|<get-bubbleColor>(){}[0]
+    final val cornerRadius // io.github.amaanprobably.scrollbar/ScrollbarLabelStyle.cornerRadius|{}cornerRadius[0]
+        final fun <get-cornerRadius>(): androidx.compose.ui.unit/Dp // io.github.amaanprobably.scrollbar/ScrollbarLabelStyle.cornerRadius.<get-cornerRadius>|<get-cornerRadius>(){}[0]
+    final val gap // io.github.amaanprobably.scrollbar/ScrollbarLabelStyle.gap|{}gap[0]
+        final fun <get-gap>(): androidx.compose.ui.unit/Dp // io.github.amaanprobably.scrollbar/ScrollbarLabelStyle.gap.<get-gap>|<get-gap>(){}[0]
+    final val horizontalPadding // io.github.amaanprobably.scrollbar/ScrollbarLabelStyle.horizontalPadding|{}horizontalPadding[0]
+        final fun <get-horizontalPadding>(): androidx.compose.ui.unit/Dp // io.github.amaanprobably.scrollbar/ScrollbarLabelStyle.horizontalPadding.<get-horizontalPadding>|<get-horizontalPadding>(){}[0]
+    final val textColor // io.github.amaanprobably.scrollbar/ScrollbarLabelStyle.textColor|{}textColor[0]
+        final fun <get-textColor>(): androidx.compose.ui.graphics/Color // io.github.amaanprobably.scrollbar/ScrollbarLabelStyle.textColor.<get-textColor>|<get-textColor>(){}[0]
+    final val textStyle // io.github.amaanprobably.scrollbar/ScrollbarLabelStyle.textStyle|{}textStyle[0]
+        final fun <get-textStyle>(): androidx.compose.ui.text/TextStyle // io.github.amaanprobably.scrollbar/ScrollbarLabelStyle.textStyle.<get-textStyle>|<get-textStyle>(){}[0]
+    final val verticalPadding // io.github.amaanprobably.scrollbar/ScrollbarLabelStyle.verticalPadding|{}verticalPadding[0]
+        final fun <get-verticalPadding>(): androidx.compose.ui.unit/Dp // io.github.amaanprobably.scrollbar/ScrollbarLabelStyle.verticalPadding.<get-verticalPadding>|<get-verticalPadding>(){}[0]
+}
+
+final class io.github.amaanprobably.scrollbar/ScrollbarStyle { // io.github.amaanprobably.scrollbar/ScrollbarStyle|null[0]
+    final val capsuleColor // io.github.amaanprobably.scrollbar/ScrollbarStyle.capsuleColor|{}capsuleColor[0]
+        final fun <get-capsuleColor>(): androidx.compose.ui.graphics/Color // io.github.amaanprobably.scrollbar/ScrollbarStyle.capsuleColor.<get-capsuleColor>|<get-capsuleColor>(){}[0]
+    final val capsuleExtraLength // io.github.amaanprobably.scrollbar/ScrollbarStyle.capsuleExtraLength|{}capsuleExtraLength[0]
+        final fun <get-capsuleExtraLength>(): androidx.compose.ui.unit/Dp // io.github.amaanprobably.scrollbar/ScrollbarStyle.capsuleExtraLength.<get-capsuleExtraLength>|<get-capsuleExtraLength>(){}[0]
+    final val capsuleThickness // io.github.amaanprobably.scrollbar/ScrollbarStyle.capsuleThickness|{}capsuleThickness[0]
+        final fun <get-capsuleThickness>(): androidx.compose.ui.unit/Dp // io.github.amaanprobably.scrollbar/ScrollbarStyle.capsuleThickness.<get-capsuleThickness>|<get-capsuleThickness>(){}[0]
+    final val edgePadding // io.github.amaanprobably.scrollbar/ScrollbarStyle.edgePadding|{}edgePadding[0]
+        final fun <get-edgePadding>(): androidx.compose.ui.unit/Dp // io.github.amaanprobably.scrollbar/ScrollbarStyle.edgePadding.<get-edgePadding>|<get-edgePadding>(){}[0]
+    final val fadeInDuration // io.github.amaanprobably.scrollbar/ScrollbarStyle.fadeInDuration|{}fadeInDuration[0]
+        final fun <get-fadeInDuration>(): kotlin.time/Duration // io.github.amaanprobably.scrollbar/ScrollbarStyle.fadeInDuration.<get-fadeInDuration>|<get-fadeInDuration>(){}[0]
+    final val fadeOutDuration // io.github.amaanprobably.scrollbar/ScrollbarStyle.fadeOutDuration|{}fadeOutDuration[0]
+        final fun <get-fadeOutDuration>(): kotlin.time/Duration // io.github.amaanprobably.scrollbar/ScrollbarStyle.fadeOutDuration.<get-fadeOutDuration>|<get-fadeOutDuration>(){}[0]
+    final val hideDelay // io.github.amaanprobably.scrollbar/ScrollbarStyle.hideDelay|{}hideDelay[0]
+        final fun <get-hideDelay>(): kotlin.time/Duration // io.github.amaanprobably.scrollbar/ScrollbarStyle.hideDelay.<get-hideDelay>|<get-hideDelay>(){}[0]
+    final val pressedThumbColor // io.github.amaanprobably.scrollbar/ScrollbarStyle.pressedThumbColor|{}pressedThumbColor[0]
+        final fun <get-pressedThumbColor>(): androidx.compose.ui.graphics/Color // io.github.amaanprobably.scrollbar/ScrollbarStyle.pressedThumbColor.<get-pressedThumbColor>|<get-pressedThumbColor>(){}[0]
+    final val pressedThumbThickness // io.github.amaanprobably.scrollbar/ScrollbarStyle.pressedThumbThickness|{}pressedThumbThickness[0]
+        final fun <get-pressedThumbThickness>(): androidx.compose.ui.unit/Dp // io.github.amaanprobably.scrollbar/ScrollbarStyle.pressedThumbThickness.<get-pressedThumbThickness>|<get-pressedThumbThickness>(){}[0]
+    final val thumbAppearance // io.github.amaanprobably.scrollbar/ScrollbarStyle.thumbAppearance|{}thumbAppearance[0]
+        final fun <get-thumbAppearance>(): io.github.amaanprobably.scrollbar/ThumbAppearance // io.github.amaanprobably.scrollbar/ScrollbarStyle.thumbAppearance.<get-thumbAppearance>|<get-thumbAppearance>(){}[0]
+    final val thumbColor // io.github.amaanprobably.scrollbar/ScrollbarStyle.thumbColor|{}thumbColor[0]
+        final fun <get-thumbColor>(): androidx.compose.ui.graphics/Color // io.github.amaanprobably.scrollbar/ScrollbarStyle.thumbColor.<get-thumbColor>|<get-thumbColor>(){}[0]
+    final val thumbSizing // io.github.amaanprobably.scrollbar/ScrollbarStyle.thumbSizing|{}thumbSizing[0]
+        final fun <get-thumbSizing>(): io.github.amaanprobably.scrollbar/ThumbSizing // io.github.amaanprobably.scrollbar/ScrollbarStyle.thumbSizing.<get-thumbSizing>|<get-thumbSizing>(){}[0]
+    final val thumbThickness // io.github.amaanprobably.scrollbar/ScrollbarStyle.thumbThickness|{}thumbThickness[0]
+        final fun <get-thumbThickness>(): androidx.compose.ui.unit/Dp // io.github.amaanprobably.scrollbar/ScrollbarStyle.thumbThickness.<get-thumbThickness>|<get-thumbThickness>(){}[0]
+    final val touchTargetThickness // io.github.amaanprobably.scrollbar/ScrollbarStyle.touchTargetThickness|{}touchTargetThickness[0]
+        final fun <get-touchTargetThickness>(): androidx.compose.ui.unit/Dp // io.github.amaanprobably.scrollbar/ScrollbarStyle.touchTargetThickness.<get-touchTargetThickness>|<get-touchTargetThickness>(){}[0]
+    final val trackAppearance // io.github.amaanprobably.scrollbar/ScrollbarStyle.trackAppearance|{}trackAppearance[0]
+        final fun <get-trackAppearance>(): io.github.amaanprobably.scrollbar/TrackAppearance // io.github.amaanprobably.scrollbar/ScrollbarStyle.trackAppearance.<get-trackAppearance>|<get-trackAppearance>(){}[0]
+    final val trackPadding // io.github.amaanprobably.scrollbar/ScrollbarStyle.trackPadding|{}trackPadding[0]
+        final fun <get-trackPadding>(): androidx.compose.ui.unit/Dp // io.github.amaanprobably.scrollbar/ScrollbarStyle.trackPadding.<get-trackPadding>|<get-trackPadding>(){}[0]
+    final val visibility // io.github.amaanprobably.scrollbar/ScrollbarStyle.visibility|{}visibility[0]
+        final fun <get-visibility>(): io.github.amaanprobably.scrollbar/ScrollbarVisibility // io.github.amaanprobably.scrollbar/ScrollbarStyle.visibility.<get-visibility>|<get-visibility>(){}[0]
+}
+
+final object io.github.amaanprobably.scrollbar/ScrollbarDefaults { // io.github.amaanprobably.scrollbar/ScrollbarDefaults|null[0]
+    final fun compactStyle(androidx.compose.ui.unit/Dp = ..., androidx.compose.ui.unit/Dp = ..., io.github.amaanprobably.scrollbar/ThumbSizing = ..., io.github.amaanprobably.scrollbar/ThumbAppearance = ..., io.github.amaanprobably.scrollbar/ScrollbarVisibility = ..., androidx.compose.ui.unit/Dp = ..., androidx.compose.ui.unit/Dp = ..., androidx.compose.ui.unit/Dp = ..., androidx.compose.ui.unit/Dp = ..., androidx.compose.ui.unit/Dp = ..., kotlin.time/Duration = ..., kotlin.time/Duration = ..., kotlin.time/Duration = ..., androidx.compose.ui.graphics/Color = ..., androidx.compose.ui.graphics/Color = ..., androidx.compose.ui.graphics/Color = ..., io.github.amaanprobably.scrollbar/TrackAppearance = ...): io.github.amaanprobably.scrollbar/ScrollbarStyle // io.github.amaanprobably.scrollbar/ScrollbarDefaults.compactStyle|compactStyle(androidx.compose.ui.unit.Dp;androidx.compose.ui.unit.Dp;io.github.amaanprobably.scrollbar.ThumbSizing;io.github.amaanprobably.scrollbar.ThumbAppearance;io.github.amaanprobably.scrollbar.ScrollbarVisibility;androidx.compose.ui.unit.Dp;androidx.compose.ui.unit.Dp;androidx.compose.ui.unit.Dp;androidx.compose.ui.unit.Dp;androidx.compose.ui.unit.Dp;kotlin.time.Duration;kotlin.time.Duration;kotlin.time.Duration;androidx.compose.ui.graphics.Color;androidx.compose.ui.graphics.Color;androidx.compose.ui.graphics.Color;io.github.amaanprobably.scrollbar.TrackAppearance){}[0]
+    final fun platformStyle(io.github.amaanprobably.scrollbar/ScrollbarStyle = ..., io.github.amaanprobably.scrollbar/ScrollbarStyle = ..., io.github.amaanprobably.scrollbar/ScrollbarStyle = ...): io.github.amaanprobably.scrollbar/ScrollbarStyle // io.github.amaanprobably.scrollbar/ScrollbarDefaults.platformStyle|platformStyle(io.github.amaanprobably.scrollbar.ScrollbarStyle;io.github.amaanprobably.scrollbar.ScrollbarStyle;io.github.amaanprobably.scrollbar.ScrollbarStyle){}[0]
+    final fun style(androidx.compose.ui.unit/Dp = ..., androidx.compose.ui.unit/Dp = ..., io.github.amaanprobably.scrollbar/ThumbSizing = ..., io.github.amaanprobably.scrollbar/ThumbAppearance = ..., io.github.amaanprobably.scrollbar/ScrollbarVisibility = ..., androidx.compose.ui.unit/Dp = ..., androidx.compose.ui.unit/Dp = ..., androidx.compose.ui.unit/Dp = ..., androidx.compose.ui.unit/Dp = ..., androidx.compose.ui.unit/Dp = ..., kotlin.time/Duration = ..., kotlin.time/Duration = ..., kotlin.time/Duration = ..., androidx.compose.ui.graphics/Color = ..., androidx.compose.ui.graphics/Color = ..., androidx.compose.ui.graphics/Color = ..., io.github.amaanprobably.scrollbar/TrackAppearance = ...): io.github.amaanprobably.scrollbar/ScrollbarStyle // io.github.amaanprobably.scrollbar/ScrollbarDefaults.style|style(androidx.compose.ui.unit.Dp;androidx.compose.ui.unit.Dp;io.github.amaanprobably.scrollbar.ThumbSizing;io.github.amaanprobably.scrollbar.ThumbAppearance;io.github.amaanprobably.scrollbar.ScrollbarVisibility;androidx.compose.ui.unit.Dp;androidx.compose.ui.unit.Dp;androidx.compose.ui.unit.Dp;androidx.compose.ui.unit.Dp;androidx.compose.ui.unit.Dp;kotlin.time.Duration;kotlin.time.Duration;kotlin.time.Duration;androidx.compose.ui.graphics.Color;androidx.compose.ui.graphics.Color;androidx.compose.ui.graphics.Color;io.github.amaanprobably.scrollbar.TrackAppearance){}[0]
+}
+
+final val io.github.amaanprobably.scrollbar/io_github_amaanprobably_scrollbar_ScrollbarDefaults$stableprop // io.github.amaanprobably.scrollbar/io_github_amaanprobably_scrollbar_ScrollbarDefaults$stableprop|#static{}io_github_amaanprobably_scrollbar_ScrollbarDefaults$stableprop[0]
+final val io.github.amaanprobably.scrollbar/io_github_amaanprobably_scrollbar_ScrollbarLabel$stableprop // io.github.amaanprobably.scrollbar/io_github_amaanprobably_scrollbar_ScrollbarLabel$stableprop|#static{}io_github_amaanprobably_scrollbar_ScrollbarLabel$stableprop[0]
+final val io.github.amaanprobably.scrollbar/io_github_amaanprobably_scrollbar_ScrollbarLabelStyle$stableprop // io.github.amaanprobably.scrollbar/io_github_amaanprobably_scrollbar_ScrollbarLabelStyle$stableprop|#static{}io_github_amaanprobably_scrollbar_ScrollbarLabelStyle$stableprop[0]
+final val io.github.amaanprobably.scrollbar/io_github_amaanprobably_scrollbar_ScrollbarStyle$stableprop // io.github.amaanprobably.scrollbar/io_github_amaanprobably_scrollbar_ScrollbarStyle$stableprop|#static{}io_github_amaanprobably_scrollbar_ScrollbarStyle$stableprop[0]
+final val io.github.amaanprobably.scrollbar/io_github_amaanprobably_scrollbar_ThumbAppearance_Bar$stableprop // io.github.amaanprobably.scrollbar/io_github_amaanprobably_scrollbar_ThumbAppearance_Bar$stableprop|#static{}io_github_amaanprobably_scrollbar_ThumbAppearance_Bar$stableprop[0]
+final val io.github.amaanprobably.scrollbar/io_github_amaanprobably_scrollbar_ThumbAppearance_Capsule$stableprop // io.github.amaanprobably.scrollbar/io_github_amaanprobably_scrollbar_ThumbAppearance_Capsule$stableprop|#static{}io_github_amaanprobably_scrollbar_ThumbAppearance_Capsule$stableprop[0]
+final val io.github.amaanprobably.scrollbar/io_github_amaanprobably_scrollbar_ThumbAppearance_Icon$stableprop // io.github.amaanprobably.scrollbar/io_github_amaanprobably_scrollbar_ThumbAppearance_Icon$stableprop|#static{}io_github_amaanprobably_scrollbar_ThumbAppearance_Icon$stableprop[0]
+final val io.github.amaanprobably.scrollbar/io_github_amaanprobably_scrollbar_ThumbSizing_Automatic$stableprop // io.github.amaanprobably.scrollbar/io_github_amaanprobably_scrollbar_ThumbSizing_Automatic$stableprop|#static{}io_github_amaanprobably_scrollbar_ThumbSizing_Automatic$stableprop[0]
+final val io.github.amaanprobably.scrollbar/io_github_amaanprobably_scrollbar_ThumbSizing_Fixed$stableprop // io.github.amaanprobably.scrollbar/io_github_amaanprobably_scrollbar_ThumbSizing_Fixed$stableprop|#static{}io_github_amaanprobably_scrollbar_ThumbSizing_Fixed$stableprop[0]
+final val io.github.amaanprobably.scrollbar/io_github_amaanprobably_scrollbar_ThumbSizing_Proportional$stableprop // io.github.amaanprobably.scrollbar/io_github_amaanprobably_scrollbar_ThumbSizing_Proportional$stableprop|#static{}io_github_amaanprobably_scrollbar_ThumbSizing_Proportional$stableprop[0]
+final val io.github.amaanprobably.scrollbar/io_github_amaanprobably_scrollbar_TrackAppearance_Image$stableprop // io.github.amaanprobably.scrollbar/io_github_amaanprobably_scrollbar_TrackAppearance_Image$stableprop|#static{}io_github_amaanprobably_scrollbar_TrackAppearance_Image$stableprop[0]
+final val io.github.amaanprobably.scrollbar/io_github_amaanprobably_scrollbar_TrackAppearance_Line$stableprop // io.github.amaanprobably.scrollbar/io_github_amaanprobably_scrollbar_TrackAppearance_Line$stableprop|#static{}io_github_amaanprobably_scrollbar_TrackAppearance_Line$stableprop[0]
+final val io.github.amaanprobably.scrollbar/io_github_amaanprobably_scrollbar_TrackAppearance_None$stableprop // io.github.amaanprobably.scrollbar/io_github_amaanprobably_scrollbar_TrackAppearance_None$stableprop|#static{}io_github_amaanprobably_scrollbar_TrackAppearance_None$stableprop[0]
+
+final fun (androidx.compose.ui/Modifier).io.github.amaanprobably.scrollbar/scrollbar(androidx.compose.foundation.lazy.grid/LazyGridState, io.github.amaanprobably.scrollbar/ScrollbarEdge?, androidx.compose.foundation.layout/PaddingValues?, kotlin/Int, kotlin/Boolean, io.github.amaanprobably.scrollbar/ScrollbarStyle?, io.github.amaanprobably.scrollbar/ScrollbarLabel?, kotlin/String?, kotlin/String?, kotlin/Function1<io.github.amaanprobably.scrollbar/ScrollbarEdge, kotlin/Unit>?, androidx.compose.runtime/Composer?, kotlin/Int, kotlin/Int, kotlin/Int): androidx.compose.ui/Modifier // io.github.amaanprobably.scrollbar/scrollbar|scrollbar@androidx.compose.ui.Modifier(androidx.compose.foundation.lazy.grid.LazyGridState;io.github.amaanprobably.scrollbar.ScrollbarEdge?;androidx.compose.foundation.layout.PaddingValues?;kotlin.Int;kotlin.Boolean;io.github.amaanprobably.scrollbar.ScrollbarStyle?;io.github.amaanprobably.scrollbar.ScrollbarLabel?;kotlin.String?;kotlin.String?;kotlin.Function1<io.github.amaanprobably.scrollbar.ScrollbarEdge,kotlin.Unit>?;androidx.compose.runtime.Composer?;kotlin.Int;kotlin.Int;kotlin.Int){}[0]
+final fun (androidx.compose.ui/Modifier).io.github.amaanprobably.scrollbar/scrollbar(androidx.compose.foundation.lazy/LazyListState, io.github.amaanprobably.scrollbar/ScrollbarEdge?, androidx.compose.foundation.layout/PaddingValues?, kotlin/Int, kotlin/Boolean, io.github.amaanprobably.scrollbar/ScrollbarStyle?, io.github.amaanprobably.scrollbar/ScrollbarLabel?, kotlin/String?, kotlin/String?, kotlin/Function1<io.github.amaanprobably.scrollbar/ScrollbarEdge, kotlin/Unit>?, androidx.compose.runtime/Composer?, kotlin/Int, kotlin/Int, kotlin/Int): androidx.compose.ui/Modifier // io.github.amaanprobably.scrollbar/scrollbar|scrollbar@androidx.compose.ui.Modifier(androidx.compose.foundation.lazy.LazyListState;io.github.amaanprobably.scrollbar.ScrollbarEdge?;androidx.compose.foundation.layout.PaddingValues?;kotlin.Int;kotlin.Boolean;io.github.amaanprobably.scrollbar.ScrollbarStyle?;io.github.amaanprobably.scrollbar.ScrollbarLabel?;kotlin.String?;kotlin.String?;kotlin.Function1<io.github.amaanprobably.scrollbar.ScrollbarEdge,kotlin.Unit>?;androidx.compose.runtime.Composer?;kotlin.Int;kotlin.Int;kotlin.Int){}[0]
+final fun (androidx.compose.ui/Modifier).io.github.amaanprobably.scrollbar/scrollbar(androidx.compose.foundation/ScrollState, androidx.compose.foundation.gestures/Orientation?, kotlin/Boolean, io.github.amaanprobably.scrollbar/ScrollbarEdge?, androidx.compose.foundation.layout/PaddingValues?, io.github.amaanprobably.scrollbar/ScrollbarStyle?, io.github.amaanprobably.scrollbar/ScrollbarLabel?, kotlin/String?, kotlin/String?, kotlin/Function1<io.github.amaanprobably.scrollbar/ScrollbarEdge, kotlin/Unit>?, androidx.compose.runtime/Composer?, kotlin/Int, kotlin/Int, kotlin/Int): androidx.compose.ui/Modifier // io.github.amaanprobably.scrollbar/scrollbar|scrollbar@androidx.compose.ui.Modifier(androidx.compose.foundation.ScrollState;androidx.compose.foundation.gestures.Orientation?;kotlin.Boolean;io.github.amaanprobably.scrollbar.ScrollbarEdge?;androidx.compose.foundation.layout.PaddingValues?;io.github.amaanprobably.scrollbar.ScrollbarStyle?;io.github.amaanprobably.scrollbar.ScrollbarLabel?;kotlin.String?;kotlin.String?;kotlin.Function1<io.github.amaanprobably.scrollbar.ScrollbarEdge,kotlin.Unit>?;androidx.compose.runtime.Composer?;kotlin.Int;kotlin.Int;kotlin.Int){}[0]
+final fun io.github.amaanprobably.scrollbar/io_github_amaanprobably_scrollbar_ScrollbarDefaults$stableprop_getter(): kotlin/Int // io.github.amaanprobably.scrollbar/io_github_amaanprobably_scrollbar_ScrollbarDefaults$stableprop_getter|io_github_amaanprobably_scrollbar_ScrollbarDefaults$stableprop_getter(){}[0]
+final fun io.github.amaanprobably.scrollbar/io_github_amaanprobably_scrollbar_ScrollbarLabel$stableprop_getter(): kotlin/Int // io.github.amaanprobably.scrollbar/io_github_amaanprobably_scrollbar_ScrollbarLabel$stableprop_getter|io_github_amaanprobably_scrollbar_ScrollbarLabel$stableprop_getter(){}[0]
+final fun io.github.amaanprobably.scrollbar/io_github_amaanprobably_scrollbar_ScrollbarLabelStyle$stableprop_getter(): kotlin/Int // io.github.amaanprobably.scrollbar/io_github_amaanprobably_scrollbar_ScrollbarLabelStyle$stableprop_getter|io_github_amaanprobably_scrollbar_ScrollbarLabelStyle$stableprop_getter(){}[0]
+final fun io.github.amaanprobably.scrollbar/io_github_amaanprobably_scrollbar_ScrollbarStyle$stableprop_getter(): kotlin/Int // io.github.amaanprobably.scrollbar/io_github_amaanprobably_scrollbar_ScrollbarStyle$stableprop_getter|io_github_amaanprobably_scrollbar_ScrollbarStyle$stableprop_getter(){}[0]
+final fun io.github.amaanprobably.scrollbar/io_github_amaanprobably_scrollbar_ThumbAppearance_Bar$stableprop_getter(): kotlin/Int // io.github.amaanprobably.scrollbar/io_github_amaanprobably_scrollbar_ThumbAppearance_Bar$stableprop_getter|io_github_amaanprobably_scrollbar_ThumbAppearance_Bar$stableprop_getter(){}[0]
+final fun io.github.amaanprobably.scrollbar/io_github_amaanprobably_scrollbar_ThumbAppearance_Capsule$stableprop_getter(): kotlin/Int // io.github.amaanprobably.scrollbar/io_github_amaanprobably_scrollbar_ThumbAppearance_Capsule$stableprop_getter|io_github_amaanprobably_scrollbar_ThumbAppearance_Capsule$stableprop_getter(){}[0]
+final fun io.github.amaanprobably.scrollbar/io_github_amaanprobably_scrollbar_ThumbAppearance_Icon$stableprop_getter(): kotlin/Int // io.github.amaanprobably.scrollbar/io_github_amaanprobably_scrollbar_ThumbAppearance_Icon$stableprop_getter|io_github_amaanprobably_scrollbar_ThumbAppearance_Icon$stableprop_getter(){}[0]
+final fun io.github.amaanprobably.scrollbar/io_github_amaanprobably_scrollbar_ThumbSizing_Automatic$stableprop_getter(): kotlin/Int // io.github.amaanprobably.scrollbar/io_github_amaanprobably_scrollbar_ThumbSizing_Automatic$stableprop_getter|io_github_amaanprobably_scrollbar_ThumbSizing_Automatic$stableprop_getter(){}[0]
+final fun io.github.amaanprobably.scrollbar/io_github_amaanprobably_scrollbar_ThumbSizing_Fixed$stableprop_getter(): kotlin/Int // io.github.amaanprobably.scrollbar/io_github_amaanprobably_scrollbar_ThumbSizing_Fixed$stableprop_getter|io_github_amaanprobably_scrollbar_ThumbSizing_Fixed$stableprop_getter(){}[0]
+final fun io.github.amaanprobably.scrollbar/io_github_amaanprobably_scrollbar_ThumbSizing_Proportional$stableprop_getter(): kotlin/Int // io.github.amaanprobably.scrollbar/io_github_amaanprobably_scrollbar_ThumbSizing_Proportional$stableprop_getter|io_github_amaanprobably_scrollbar_ThumbSizing_Proportional$stableprop_getter(){}[0]
+final fun io.github.amaanprobably.scrollbar/io_github_amaanprobably_scrollbar_TrackAppearance_Image$stableprop_getter(): kotlin/Int // io.github.amaanprobably.scrollbar/io_github_amaanprobably_scrollbar_TrackAppearance_Image$stableprop_getter|io_github_amaanprobably_scrollbar_TrackAppearance_Image$stableprop_getter(){}[0]
+final fun io.github.amaanprobably.scrollbar/io_github_amaanprobably_scrollbar_TrackAppearance_Line$stableprop_getter(): kotlin/Int // io.github.amaanprobably.scrollbar/io_github_amaanprobably_scrollbar_TrackAppearance_Line$stableprop_getter|io_github_amaanprobably_scrollbar_TrackAppearance_Line$stableprop_getter(){}[0]
+final fun io.github.amaanprobably.scrollbar/io_github_amaanprobably_scrollbar_TrackAppearance_None$stableprop_getter(): kotlin/Int // io.github.amaanprobably.scrollbar/io_github_amaanprobably_scrollbar_TrackAppearance_None$stableprop_getter|io_github_amaanprobably_scrollbar_TrackAppearance_None$stableprop_getter(){}[0]
