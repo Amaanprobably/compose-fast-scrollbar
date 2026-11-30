@@ -5,6 +5,7 @@ import androidx.compose.ui.unit.dp
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
+import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
 private const val NO_OVERRIDE = -1f
@@ -182,6 +183,14 @@ class ThumbGeometryTest {
         assertEquals(30f, geometry.length)
         assertEquals(0f, geometry.trackLength)
         assertEquals(0f, geometry.start)
+    }
+
+    @Test
+    fun aThumbFillingItsWholeTrackCannotMove() {
+        // Neither drawn nor grabbed: it would sit still while the list scrolls.
+        assertFalse(geometry(container = 30f).canMove)
+        assertFalse(geometry(container = 100f, startPadding = 60f, endPadding = 60f).canMove)
+        assertTrue(geometry(container = 1_000f).canMove)
     }
 
     @Test

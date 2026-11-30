@@ -2,6 +2,7 @@ package io.github.amaanprobably.scrollbar
 
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.painter.ColorPainter
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
@@ -72,6 +73,25 @@ class ScrollbarStyleTest {
         assertFailsWith<IllegalArgumentException> { ScrollbarDefaults.style(hideDelay = (-1).milliseconds) }
         assertFailsWith<IllegalArgumentException> { ScrollbarDefaults.style().copy(pressedThumbThickness = (-2).dp) }
         assertFailsWith<IllegalArgumentException> { ScrollbarLabelStyle(gap = (-1).dp) }
+    }
+
+    @Test
+    fun theCapsuleThumbWidensNoFurtherThanHalfTheCapsule() {
+        val density = Density(1f)
+        // Desktop: an 8dp thumb in a 16dp capsule is already at half, so it only changes color.
+        val compact = ScrollbarDefaults.compactStyle(thumbAppearance = ThumbAppearance.Capsule)
+        assertEquals(8f, with(density) { capsuleThumbThickness(compact, highlight = 1f) })
+        // Android: 5dp to 8dp in a 24dp capsule stays under the cap.
+        val touch = ScrollbarDefaults.style(
+            thumbThickness = 5.dp,
+            pressedThumbThickness = 8.dp,
+            capsuleThickness = 24.dp,
+            thumbAppearance = ThumbAppearance.Capsule,
+        )
+        assertEquals(8f, with(density) { capsuleThumbThickness(touch, highlight = 1f) })
+        // A thumb thicker than half the capsule keeps its own thickness instead of shrinking.
+        val thick = touch.copy(thumbThickness = 14.dp, pressedThumbThickness = 20.dp)
+        assertEquals(14f, with(density) { capsuleThumbThickness(thick, highlight = 1f) })
     }
 
     @Test

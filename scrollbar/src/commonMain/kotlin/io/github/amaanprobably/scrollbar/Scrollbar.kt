@@ -179,7 +179,9 @@ public sealed interface ThumbSizing {
 public sealed interface ThumbAppearance {
     /**
      * The built-in touch look: a translucent capsule with a thin thumb inside it. It uses the
-     * style's thickness, color, capsule and [ThumbSizing] parameters.
+     * style's thickness, color, capsule and [ThumbSizing] parameters. When hovered or dragged, the
+     * thumb widens toward [ScrollbarStyle.pressedThumbThickness], but never past half the capsule,
+     * so the capsule still shows around it.
      */
     public data object Capsule : ThumbAppearance
 
@@ -1229,6 +1231,13 @@ internal class ThumbGeometry {
     /** Where the thumb's travel begins along the scroll axis (its start at progress 0). */
     var trackStart = 0f
 
+    /**
+     * The thumb has a length and room to move. Only such a thumb is drawn or grabbed, so a bar
+     * that shows can always be dragged: one filling its whole track would sit still while the
+     * list scrolls.
+     */
+    val canMove: Boolean get() = length > 0f && trackLength > 0f
+
     fun set(
         density: Density,
         containerLength: Float,
@@ -2268,6 +2277,17 @@ internal fun Density.crossLengthOfThumb(style: ScrollbarStyle, isVertical: Boole
         ThumbAppearance.Capsule -> style.capsuleThickness.toPx()
     }
 
+/**
+ * The Capsule look's thumb thickness, from idle ([highlight] 0) to pressed (1). It widens no
+ * further than half the capsule, so the capsule still shows around it. A thumb already thicker
+ * than that keeps its own thickness.
+ */
+internal fun Density.capsuleThumbThickness(style: ScrollbarStyle, highlight: Float): Float {
+    val idle = style.thumbThickness.toPx()
+    val widest = max(idle, style.capsuleThickness.toPx() / 2f)
+    return lerp(idle, min(style.pressedThumbThickness.toPx(), widest), highlight)
+}
+
 /** Where the thumb rests across the scroll axis, at its edge. */
 internal fun Density.restingCrossStart(
     config: ScrollbarConfig,
@@ -2336,7 +2356,7 @@ private fun Density.layoutThumbForInput(
         visualProgress = visualProgress(metrics.progress * config.endCap, config.isMirrored(target)),
         lengthOverride = iconMainAxisLength(style, isVertical),
     )
-    return geometry.trackLength > 0f
+    return geometry.canMove
 }
 
 /**
@@ -2999,7 +3019,7 @@ private fun Modifier.scrollbarFor(
                 visualProgress = visualProgress(progress, isMirrored),
                 lengthOverride = this.iconMainAxisLength(style, isVertical),
             )
-            if (geometry.length <= 0f) {
+            if (!geometry.canMove) {
                 controller.releaseThumb(edgeGuard)
                 return@drawWithContent
             }
@@ -3081,11 +3101,7 @@ private fun Modifier.scrollbarFor(
                         geometry = geometry,
                         alpha = alpha,
                         thumbColor = lerpColor(style.thumbColor, style.pressedThumbColor, highlight),
-                        thumbThickness = lerp(
-                            style.thumbThickness.toPx(),
-                            style.pressedThumbThickness.toPx(),
-                            highlight,
-                        ),
+                        thumbThickness = capsuleThumbThickness(style, highlight),
                         capsuleCrossStart = thumbCrossStart,
                         capsuleThickness = thumbCrossLength,
                         capsuleExtraLength = style.capsuleExtraLength.toPx(),
