@@ -1430,6 +1430,22 @@ internal class InsetOverlap {
 }
 
 /**
+ * Where the list sits, set after layout. It belongs to the modifier rather than the controller:
+ * a new list state gets a new controller, but layout only reports a position again when the list
+ * moves, so a new controller would otherwise start without one.
+ */
+internal class ListPlacement {
+    /** In the Compose root, for system gesture exclusion. */
+    var positionInRoot = Offset.Zero
+
+    /**
+     * In the window, for the inset overlaps. State, so the draw, which works the overlaps out from
+     * it, runs again when the list moves.
+     */
+    var boundsInWindow by mutableStateOf(Rect.Zero)
+}
+
+/**
  * The list's own content padding along the scroll axis, in pixels: [start] at the top (or left),
  * [end] at the bottom (or right). Used when no content padding is passed. Updated on every draw.
  */
@@ -1477,6 +1493,8 @@ private class ScrollbarController(
      * previews, which show a still frame and never run the fade.
      */
     initiallyVisible: Boolean,
+    /** Where the list sits. Kept by the modifier, not here, see [ListPlacement]. */
+    val placement: ListPlacement,
 ) {
     var dragging by mutableStateOf(false)
     var dragProgress by mutableFloatStateOf(0f)
@@ -1554,15 +1572,6 @@ private class ScrollbarController(
         return if (smoothedTarget === target) smoothed else rawFraction
     }
 
-    /** Where the list sits in the Compose root, for system gesture exclusion. Set after layout. */
-    var positionInRoot = Offset.Zero
-
-    /**
-     * Where the list sits in the window, for the inset overlaps. Set after layout. State, so the
-     * draw, which works the overlaps out from it, runs again when the list moves.
-     */
-    var boundsInWindow by mutableStateOf(Rect.Zero)
-
     /** Overlap with the scrollbar's `windowInsets` on each side. Worked out on every draw. */
     val insets = InsetOverlap()
 
@@ -1591,7 +1600,7 @@ private class ScrollbarController(
         containerLength: Float,
         slack: Float,
     ) {
-        val origin = positionInRoot
+        val origin = placement.positionInRoot
         if (guardCoversThumb(guardedMainStart, guardedMainEnd, thumbStart, thumbEnd) &&
             crossStart == guardedCrossStart && crossEnd == guardedCrossEnd && origin == guardedOrigin
         ) {
@@ -2258,8 +2267,16 @@ private fun Modifier.scrollbarFor(
     // would otherwise catch an auto-hiding bar hidden, before or after its fade.
     val inspectionMode = LocalInspectionMode.current
     val visibility = if (inspectionMode) ScrollbarVisibility.Always else style.visibility
-    val controller = remember(scope) {
-        ScrollbarController(scope, style, initiallyVisible = visibility == ScrollbarVisibility.Always)
+    val placement = remember { ListPlacement() }
+    // Keyed on the list state too: a different list starts fresh, so nothing (a glide, a fade, a
+    // smoothed length) carries over from the old one.
+    val controller = remember(scope, target.state) {
+        ScrollbarController(
+            scope,
+            style,
+            initiallyVisible = visibility == ScrollbarVisibility.Always,
+            placement = placement,
+        )
     }
 
     val config = ScrollbarConfig(
@@ -2728,8 +2745,8 @@ private fun Modifier.scrollbarFor(
     // view's coordinate space) and in the window for the inset overlaps (insets are measured from
     // the window's edges, and a Compose view may not start at the top of the window).
     val positionModifier = Modifier.onGloballyPositioned { coordinates ->
-        controller.positionInRoot = coordinates.positionInRoot()
-        controller.boundsInWindow = Rect(coordinates.positionInWindow(), coordinates.size.toSize())
+        placement.positionInRoot = coordinates.positionInRoot()
+        placement.boundsInWindow = Rect(coordinates.positionInWindow(), coordinates.size.toSize())
     }
 
     // How much of the list the window insets cover, to keep the bar out of them. Worked out on
@@ -2737,7 +2754,7 @@ private fun Modifier.scrollbarFor(
     // change while the list stays put (a rotation, insets that arrive a frame late), and because
     // the draw reads them, it runs again whenever they do.
     fun refreshInsetOverlaps() {
-        val bounds = controller.boundsInWindow
+        val bounds = placement.boundsInWindow
         val windowWidth = windowInfo.containerSize.width.toFloat()
         val windowHeight = windowInfo.containerSize.height.toFloat()
         controller.insets.left = overlapWithStartInset(

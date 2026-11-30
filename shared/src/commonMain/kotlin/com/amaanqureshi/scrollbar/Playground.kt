@@ -89,11 +89,15 @@ private val itemCountOptions = listOf(5, 50, 10_000)
  * - [enabled]: off, the bar is only an indicator. It still shows and fades while scrolling, but a
  *   drag or tap on the thumb goes to the list, the mouse doesn't highlight or preview, and the
  *   back gesture works over the thumb again.
+ * - [swapList]: the Column demo switches to a second list state at the same spot, a 200-item list
+ *   scrolled three quarters down. The thumb should appear there right away, not slide over from
+ *   where the first list's thumb was, and still keep clear of the insets and padding.
  */
 private data class ScrollbarOptions(
     val passPadding: Boolean = false,
     val avoidInsets: Boolean = true,
     val enabled: Boolean = true,
+    val swapList: Boolean = false,
 )
 
 @Composable
@@ -254,6 +258,11 @@ private fun Controls(
                 text = "Enabled",
                 onClick = { onOptions(options.copy(enabled = !options.enabled)) },
             )
+            Chip(
+                selected = options.swapList,
+                text = "Swap list",
+                onClick = { onOptions(options.copy(swapList = !options.swapList)) },
+            )
         }
     }
 }
@@ -330,7 +339,11 @@ private fun ColumnDemo(
     onEdgeChange: (ScrollbarEdge) -> Unit,
     modifier: Modifier,
 ) {
-    val listState = rememberLazyListState()
+    // Two states at the same call site, for "Swap list".
+    val firstState = rememberLazyListState()
+    val secondState = rememberLazyListState(initialFirstVisibleItemIndex = 150)
+    val listState = if (options.swapList) secondState else firstState
+    val shownCount = if (options.swapList) 200 else itemCount
     val padding = demoPadding(withPadding, insets, isVertical = true)
     LazyColumn(
         state = listState,
@@ -342,9 +355,9 @@ private fun ColumnDemo(
             onEdgeChange = onEdgeChange,
         ),
     ) {
-        items(itemCount, key = { it }) { index ->
+        items(shownCount, key = { it }) { index ->
             Cell(
-                text = "${sectionLetter(index, itemCount)} · Item $index",
+                text = "${sectionLetter(index, shownCount)} · Item $index",
                 modifier = Modifier.fillMaxWidth().height(variableSize(index, base = 40, spread = 90).dp),
             )
         }
