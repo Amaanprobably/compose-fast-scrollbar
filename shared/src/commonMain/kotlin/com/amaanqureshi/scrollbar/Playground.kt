@@ -85,10 +85,14 @@ private val itemCountOptions = listOf(5, 50, 10_000)
  * - [avoidInsets]: on (the default), the bar keeps clear of the system bars, cutouts and gesture
  *   zones the list draws behind. Off passes `WindowInsets(0)`: with "Edge-to-edge" on, the bar's
  *   end then runs under the gesture bar, and in landscape the bar sits under a side navigation bar.
+ * - [enabled]: off, the bar is only an indicator. It still shows and fades while scrolling, but a
+ *   drag or tap on the thumb goes to the list, the mouse doesn't highlight or preview, and the
+ *   back gesture works over the thumb again.
  */
 private data class ScrollbarOptions(
     val passPadding: Boolean = false,
     val avoidInsets: Boolean = true,
+    val enabled: Boolean = true,
 )
 
 @Composable
@@ -237,6 +241,11 @@ private fun Controls(
                 text = "Avoid insets",
                 onClick = { onOptions(options.copy(avoidInsets = !options.avoidInsets)) },
             )
+            Chip(
+                selected = options.enabled,
+                text = "Enabled",
+                onClick = { onOptions(options.copy(enabled = !options.enabled)) },
+            )
         }
     }
 }
@@ -320,7 +329,7 @@ private fun ColumnDemo(
         reverseLayout = reverseLayout,
         contentPadding = padding,
         modifier = modifier.scrollbar(
-            listState, edge = edge, contentPadding = padding.takeIf { options.passPadding },
+            listState, edge = edge, enabled = options.enabled, contentPadding = padding.takeIf { options.passPadding },
             windowInsets = options.windowInsets(), style = style, label = label,
             onEdgeChange = onEdgeChange,
         ),
@@ -355,7 +364,7 @@ private fun GridDemo(
         reverseLayout = reverseLayout,
         contentPadding = padding,
         modifier = modifier.scrollbar(
-            gridState, edge = edge, contentPadding = padding.takeIf { options.passPadding },
+            gridState, edge = edge, enabled = options.enabled, contentPadding = padding.takeIf { options.passPadding },
             windowInsets = options.windowInsets(), style = style, label = label,
             onEdgeChange = onEdgeChange,
         ),
@@ -396,7 +405,7 @@ private fun RowDemo(
         reverseLayout = reverseLayout,
         contentPadding = padding,
         modifier = modifier.scrollbar(
-            listState, edge = edge, contentPadding = padding.takeIf { options.passPadding },
+            listState, edge = edge, enabled = options.enabled, contentPadding = padding.takeIf { options.passPadding },
             windowInsets = options.windowInsets(), style = style, label = label,
             onEdgeChange = onEdgeChange,
         ),

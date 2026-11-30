@@ -637,6 +637,10 @@ internal val DefaultScrollbarStyle: ScrollbarStyle = ScrollbarDefaults.style()
  * maps the thumb to an item using the average item size. With uniform items it's exact, with
  * variable sizes the list can land slightly off the thumb.
  *
+ * @param enabled When `false`, the bar is only an indicator: it still shows and fades as usual,
+ * but ignores touches and the mouse, adds no accessibility actions, and leaves the screen's edge
+ * to the system's back gesture. Use it while the list itself can't be scrolled by the user, for
+ * example with `userScrollEnabled = false`.
  * @param contentPadding The padding the track stays inside. Leave it `null`, the default, to use
  * the list's own `contentPadding`. Pass a value to use that instead. Only the padding along the
  * scroll axis is applied; use [ScrollbarStyle.edgePadding] to move the bar away from the
@@ -665,6 +669,7 @@ internal val DefaultScrollbarStyle: ScrollbarStyle = ScrollbarDefaults.style()
 public fun Modifier.scrollbar(
     listState: LazyListState,
     edge: ScrollbarEdge = ScrollbarEdge.End,
+    enabled: Boolean = true,
     contentPadding: PaddingValues? = null,
     windowInsets: WindowInsets = ScrollbarDefaults.windowInsets,
     minItemsToShow: Int = 10,
@@ -677,7 +682,7 @@ public fun Modifier.scrollbar(
 ): Modifier {
     val target = remember(listState) { ListScrollbarTarget(listState) }
     return scrollbarFor(
-        target, edge, contentPadding, windowInsets, minItemsToShow, hasMore, style, label,
+        target, edge, enabled, contentPadding, windowInsets, minItemsToShow, hasMore, style, label,
         scrollToStartLabel, scrollToEndLabel, onEdgeChange,
     )
 }
@@ -694,6 +699,7 @@ public fun Modifier.scrollbar(
 public fun Modifier.scrollbar(
     gridState: LazyGridState,
     edge: ScrollbarEdge = ScrollbarEdge.End,
+    enabled: Boolean = true,
     contentPadding: PaddingValues? = null,
     windowInsets: WindowInsets = ScrollbarDefaults.windowInsets,
     minItemsToShow: Int = 10,
@@ -706,7 +712,7 @@ public fun Modifier.scrollbar(
 ): Modifier {
     val target = remember(gridState) { GridScrollbarTarget(gridState) }
     return scrollbarFor(
-        target, edge, contentPadding, windowInsets, minItemsToShow, hasMore, style, label,
+        target, edge, enabled, contentPadding, windowInsets, minItemsToShow, hasMore, style, label,
         scrollToStartLabel, scrollToEndLabel, onEdgeChange,
     )
 }
@@ -750,6 +756,7 @@ public fun Modifier.scrollbar(
     orientation: Orientation = Orientation.Vertical,
     reverseScrolling: Boolean = false,
     edge: ScrollbarEdge = ScrollbarEdge.End,
+    enabled: Boolean = true,
     contentPadding: PaddingValues = PaddingValues(0.dp),
     windowInsets: WindowInsets = ScrollbarDefaults.windowInsets,
     style: ScrollbarStyle = DefaultScrollbarStyle,
@@ -762,7 +769,7 @@ public fun Modifier.scrollbar(
         ScrollStateScrollbarTarget(scrollState, orientation == Orientation.Vertical, reverseScrolling)
     }
     return scrollbarFor(
-        target, edge, contentPadding, windowInsets, minItemsToShow = 0, hasMore = false, style, label,
+        target, edge, enabled, contentPadding, windowInsets, minItemsToShow = 0, hasMore = false, style, label,
         scrollToStartLabel, scrollToEndLabel, onEdgeChange,
     )
 }
@@ -1830,6 +1837,8 @@ internal class ScrollbarConfig(
     val onEdgeChange: ((ScrollbarEdge) -> Unit)?,
     val insets: InsetOverlap = InsetOverlap(),
     val listPadding: ListContentPadding = ListContentPadding(),
+    /** False: only an indicator, no touch, mouse or accessibility actions. */
+    val enabled: Boolean = true,
     /** The style's sizing with [ThumbSizing.Automatic] resolved for this scrollable. */
     val thumbSizing: ThumbSizing = style.thumbSizing.resolvedFor(hasExactContentSize = false),
 ) {
@@ -2076,6 +2085,7 @@ internal fun centeredProgress(
 private fun Modifier.scrollbarFor(
     target: ScrollbarTarget,
     edge: ScrollbarEdge,
+    enabled: Boolean,
     contentPadding: PaddingValues?,
     windowInsets: WindowInsets,
     minItemsToShow: Int,
@@ -2098,6 +2108,7 @@ private fun Modifier.scrollbarFor(
         style, contentPadding, minItemsToShow, edge, layoutDirection, label, hasMore, onEdgeChange,
         insets = controller.insets,
         listPadding = controller.listPadding,
+        enabled = enabled,
         thumbSizing = style.thumbSizing.resolvedFor(target.hasExactContentSize),
     )
     val latestConfig by rememberUpdatedState(config)
@@ -2161,12 +2172,16 @@ private fun Modifier.scrollbarFor(
         }
     }
 
-    val pointerModifier = Modifier.pointerInput(target) {
+    // Keyed on enabled too, so turning it off mid-drag ends the drag.
+    val pointerModifier = Modifier.pointerInput(target, enabled) {
         val slop = 8.dp.toPx()
 
         awaitEachGesture {
             // Initial pass: we see the touch before the list does.
             val down = awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
+
+            // Disabled: an indicator only, every touch belongs to the list.
+            if (!enabled) return@awaitEachGesture
 
             // Not visible means not grabbable.
             if (controller.fade.value < GRABBABLE_ALPHA) return@awaitEachGesture
@@ -2454,7 +2469,9 @@ private fun Modifier.scrollbarFor(
                 val event = awaitPointerEvent(PointerEventPass.Initial)
                 val change = event.changes.firstOrNull() ?: continue
                 val isMouseHover = change.type == PointerType.Mouse && !change.pressed
-                if (!isMouseHover || event.type == PointerEventType.Exit || controller.dragging) {
+                if (!isMouseHover || event.type == PointerEventType.Exit || controller.dragging ||
+                    !latestConfig.enabled
+                ) {
                     controller.endHover()
                     lastPreviewIndex = Int.MIN_VALUE
                     continue
@@ -2525,8 +2542,8 @@ private fun Modifier.scrollbarFor(
 
     // Each jump first stops a running fling: a plain scroll state's jump doesn't cancel one, so
     // the fling would carry on from the new position.
-    val accessibilityModifier = remember(target, scope, scrollToStartLabel, scrollToEndLabel) {
-        val actions = listOfNotNull(
+    val accessibilityModifier = remember(target, scope, enabled, scrollToStartLabel, scrollToEndLabel) {
+        val actions = if (!enabled) emptyList<CustomAccessibilityAction>() else listOfNotNull(
             scrollToStartLabel?.let { label ->
                 CustomAccessibilityAction(label) {
                     scope.launch {
@@ -2706,8 +2723,8 @@ private fun Modifier.scrollbarFor(
             )
 
             // While the thumb can be grabbed, keep system edge gestures (Android's back swipe) off
-            // its touch strip. Hidden, the edge belongs to the system again.
-            if (alpha >= GRABBABLE_ALPHA) {
+            // its touch strip. Hidden or disabled, the edge belongs to the system again.
+            if (config.enabled && alpha >= GRABBABLE_ALPHA) {
                 val reach = config.crossZoneInsetPx(isVertical) + barStripThickness(style, isVertical)
                 controller.protectThumb(
                     guard = edgeGuard,

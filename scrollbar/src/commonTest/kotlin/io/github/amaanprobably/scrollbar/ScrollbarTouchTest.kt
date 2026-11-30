@@ -89,6 +89,7 @@ private fun TouchList(
     ids: List<Int> = tenThousandIds,
     style: ScrollbarStyle = touchTestStyle,
     contentPadding: PaddingValues = PaddingValues(0.dp),
+    enabled: Boolean = true,
 ) {
     LazyColumn(
         state = state,
@@ -101,6 +102,7 @@ private fun TouchList(
             .testTag(TOUCH_TAG)
             .scrollbar(
                 state,
+                enabled = enabled,
                 style = style,
                 label = probe.label,
                 onEdgeChange = { probe.edgeChanges += it },
@@ -561,5 +563,32 @@ class ScrollbarTouchTest {
         }
         waitForIdle()
         assertTrue(probe.labelRequests > 0, "the thumb rests below the part of the inset over the list")
+    }
+
+    @Test
+    fun aDisabledThumbLeavesEveryTouchToTheList() = runComposeUiTest {
+        val probe = TouchProbe()
+        lateinit var state: LazyListState
+        setContent {
+            state = rememberLazyListState()
+            TouchList(state, probe, enabled = false)
+        }
+        val list = onNodeWithTag(TOUCH_TAG)
+        // A drag down from the thumb: grabbed, it would jump the list a sixth of the way through
+        // its 10,000 rows. Left to the list, a drag down at the top doesn't scroll at all.
+        list.performTouchInput {
+            val start = thumbAtTop()
+            down(start)
+            moveInSteps(start, start + Offset(0f, 100.dp.toPx()))
+            up()
+        }
+        waitForIdle()
+        assertEquals(0, probe.labelRequests, "a disabled thumb must never be grabbed")
+        assertEquals(0, state.firstVisibleItemIndex, "the drag went to the list, not the thumb")
+
+        // A tap still reaches the row under the thumb, as it does when enabled.
+        list.performTouchInput { click(thumbAtTop()) }
+        waitForIdle()
+        assertEquals(1, probe.clicks[0], "the row under the thumb should get the tap")
     }
 }
