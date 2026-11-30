@@ -48,6 +48,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
@@ -191,6 +192,13 @@ internal fun PlaygroundScreen(onBack: () -> Unit) {
             }
         }
     }
+}
+
+// The bar shows in the preview even with "Always visible" off: previews show it as always visible.
+@Preview
+@Composable
+private fun PlaygroundPreview() {
+    DemoTheme { PlaygroundScreen(onBack = {}) }
 }
 
 @Composable

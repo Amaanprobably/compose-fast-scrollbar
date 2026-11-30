@@ -60,6 +60,7 @@ import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.ui.layout.positionInWindow
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.semantics.CustomAccessibilityAction
@@ -1330,6 +1331,11 @@ internal fun overlapWithEndInset(
 private class ScrollbarController(
     private val scope: CoroutineScope,
     var style: ScrollbarStyle,
+    /**
+     * Visible from the first frame instead of fading in: for an always-visible bar, and in
+     * previews, which show a still frame and never run the fade.
+     */
+    initiallyVisible: Boolean,
 ) {
     var dragging by mutableStateOf(false)
     var dragProgress by mutableFloatStateOf(0f)
@@ -1339,7 +1345,7 @@ private class ScrollbarController(
     val geometry = ThumbGeometry()
     val grabGeometry = ThumbGeometry()
 
-    val fade = Animatable(0f)
+    val fade = Animatable(if (initiallyVisible) 1f else 0f)
     val press = Animatable(0f)
     val settle = Animatable(0f) // 1 = at release position, 0 = at live position
 
@@ -1585,7 +1591,12 @@ private class ScrollbarController(
 
     fun signalActivity() {
         // Always visible: nothing to show or hide, applyVisibility() already faded the bar in.
-        if (style.visibility == ScrollbarVisibility.Always) return
+        // In previews it's always visible too, whatever the style says.
+        if (style.visibility == ScrollbarVisibility.Always ||
+            appliedVisibility == ScrollbarVisibility.Always
+        ) {
+            return
+        }
 
         events.trySend(Unit)
 
@@ -2102,7 +2113,13 @@ private fun Modifier.scrollbarFor(
     val scope = rememberCoroutineScope()
     val textMeasurer = rememberTextMeasurer()
 
-    val controller = remember(scope) { ScrollbarController(scope, style) }
+    // Previews and screenshot tests show the bar as if it were always visible: a still frame
+    // would otherwise catch an auto-hiding bar hidden, before or after its fade.
+    val inspectionMode = LocalInspectionMode.current
+    val visibility = if (inspectionMode) ScrollbarVisibility.Always else style.visibility
+    val controller = remember(scope) {
+        ScrollbarController(scope, style, initiallyVisible = visibility == ScrollbarVisibility.Always)
+    }
 
     val config = ScrollbarConfig(
         style, contentPadding, minItemsToShow, edge, layoutDirection, label, hasMore, onEdgeChange,
@@ -2123,8 +2140,8 @@ private fun Modifier.scrollbarFor(
     DisposableEffect(controller, edgeGuard) { onDispose { controller.releaseThumb(edgeGuard) } }
 
     // Switches between auto-hide and always-visible without restarting anything else.
-    LaunchedEffect(controller, style.visibility) {
-        controller.applyVisibility(style.visibility)
+    LaunchedEffect(controller, visibility) {
+        controller.applyVisibility(visibility)
     }
 
     // snapshotFlow instead of keying on `dragging`: no recomposition at drag start/end.

@@ -15,6 +15,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.ui.Modifier
@@ -22,6 +23,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.lerp
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInWindow
+import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.compose.ui.platform.LocalViewConfiguration
 import androidx.compose.ui.platform.ViewConfiguration
 import androidx.compose.ui.platform.testTag
@@ -590,5 +592,27 @@ class ScrollbarTouchTest {
         list.performTouchInput { click(thumbAtTop()) }
         waitForIdle()
         assertEquals(1, probe.clicks[0], "the row under the thumb should get the tap")
+    }
+
+    @Test
+    fun anAutoHideBarStaysVisibleInPreviews() = runComposeUiTest {
+        // A preview or screenshot is a still frame: it would catch an auto-hiding bar hidden. So
+        // in inspection mode the bar behaves as always visible, long after it would have hidden.
+        val probe = TouchProbe()
+        setContent {
+            CompositionLocalProvider(LocalInspectionMode provides true) {
+                TouchList(rememberLazyListState(), probe, style = touchTestAutoHideStyle)
+            }
+        }
+        waitForIdle()
+        mainClock.advanceTimeBy(5_000)
+        onNodeWithTag(TOUCH_TAG).performTouchInput {
+            val start = thumbAtTop()
+            down(start)
+            moveTo(start + Offset(0f, viewConfiguration.touchSlop + 1f))
+            up()
+        }
+        waitForIdle()
+        assertTrue(probe.labelRequests > 0, "still visible, so the thumb could be grabbed")
     }
 }
