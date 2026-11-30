@@ -824,8 +824,8 @@ internal val DefaultScrollbarStyle: ScrollbarStyle = ScrollbarDefaults.style()
  * ```
  *
  * By default it's [ScrollbarDefaults.style]. A `style` passed to `Modifier.scrollbar` still wins.
- * On desktop, Compose has a `LocalScrollbarStyle` of its own for its `VerticalScrollbar`; import
- * this one, from `io.github.amaanprobably.scrollbar`.
+ * On desktop and iOS, Compose has a `LocalScrollbarStyle` of its own, for its `VerticalScrollbar`;
+ * import this one, from `io.github.amaanprobably.scrollbar`.
  */
 public val LocalScrollbarStyle: ProvidableCompositionLocal<ScrollbarStyle> =
     staticCompositionLocalOf { DefaultScrollbarStyle }

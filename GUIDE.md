@@ -32,7 +32,7 @@ Add the dependency to `commonMain` (or to your app module in a plain Android pro
 
 ```kotlin
 dependencies {
-    implementation("io.github.amaanprobably:compose-fast-scrollbar:0.2.2")
+    implementation("io.github.amaanprobably:compose-fast-scrollbar:0.3.0")
 }
 ```
 
@@ -79,18 +79,50 @@ A few things that are easy to get wrong:
 
 The list and grid overloads take the same parameters. The `ScrollState` overload is covered in [Plain Columns and Rows](#plain-columns-and-rows).
 
-| Parameter                 | Type                              | Default                     | Use it when                                                                                                           |
-|---------------------------|-----------------------------------|-----------------------------|-----------------------------------------------------------------------------------------------------------------------|
-| `listState` / `gridState` | `LazyListState` / `LazyGridState` | required                    | Always: the same state the list uses.                                                                                 |
-| `edge`                    | `ScrollbarEdge`                   | `ScrollbarEdge.End`         | You want the bar on the other side. See [Horizontal lists](#horizontal-lists) for rows.                               |
-| `contentPadding`          | `PaddingValues`                   | `PaddingValues(0.dp)`       | The list has padding or draws behind system bars. See [system bars](#stay-clear-of-system-bars-padding-and-gestures). |
-| `minItemsToShow`          | `Int`                             | `10`                        | You want the bar only on long lists.                                                                                  |
-| `hasMore`                 | `Boolean`                         | `false`                     | The list loads more as you scroll. See [infinite feeds](#infinite-feeds-chats-and-paging).                            |
-| `style`                   | `ScrollbarStyle`                  | `ScrollbarDefaults.style()` | You want a different look, size, color, visibility or timing. See [Change the look](#change-the-look).                |
-| `label`                   | `ScrollbarLabel?`                 | `null`                      | You want a bubble while dragging. See [Show where the user will land](#show-where-the-user-will-land).                |
-| `scrollToStartLabel`      | `String?`                         | `null`                      | You want a screen-reader action to jump to the start. See [Accessibility](#accessibility).                            |
-| `scrollToEndLabel`        | `String?`                         | `null`                      | You want a screen-reader action to jump to the end.                                                                   |
-| `onEdgeChange`            | `((ScrollbarEdge) -> Unit)?`      | `null`                      | Users should be able to move the bar. See [Let users move the bar](#let-users-move-the-bar).                          |
+| Parameter                 | Type                              | Default                          | Use it when                                                                                                                        |
+|---------------------------|-----------------------------------|----------------------------------|------------------------------------------------------------------------------------------------------------------------------------|
+| `listState` / `gridState` | `LazyListState` / `LazyGridState` | required                         | Always: the same state the list uses.                                                                                              |
+| `edge`                    | `ScrollbarEdge`                   | `ScrollbarEdge.End`              | You want the bar on the other side. See [Horizontal lists](#horizontal-lists) for rows.                                            |
+| `enabled`                 | `Boolean`                         | `true`                           | The list can't be scrolled by the user. See [An indicator only](#an-indicator-only).                                               |
+| `contentPadding`          | `PaddingValues?`                  | `null` (the list's own)          | The track should stop somewhere other than the list's padding. See [system bars](#stay-clear-of-system-bars-padding-and-gestures). |
+| `windowInsets`            | `WindowInsets`                    | `ScrollbarDefaults.windowInsets` | The bar should avoid something else, or sit behind the system UI. See [Edge-to-edge screens](#edge-to-edge-screens).               |
+| `minItemsToShow`          | `Int`                             | `10`                             | You want the bar only on long lists.                                                                                               |
+| `hasMore`                 | `Boolean`                         | `false`                          | The list loads more as you scroll. See [infinite feeds](#infinite-feeds-chats-and-paging).                                         |
+| `style`                   | `ScrollbarStyle`                  | `LocalScrollbarStyle.current`    | You want a different look, size, color, visibility or timing. See [Change the look](#change-the-look).                             |
+| `label`                   | `ScrollbarLabel?`                 | `null`                           | You want a bubble while dragging. See [Show where the user will land](#show-where-the-user-will-land).                             |
+| `scrollToStartLabel`      | `String?`                         | `null`                           | You want a screen-reader action to jump to the start. See [Accessibility](#accessibility).                                         |
+| `scrollToEndLabel`        | `String?`                         | `null`                           | You want a screen-reader action to jump to the end.                                                                                |
+| `onEdgeChange`            | `((ScrollbarEdge) -> Unit)?`      | `null`                           | Users should be able to move the bar. See [Let users move the bar](#let-users-move-the-bar).                                       |
+| `interactionSource`       | `MutableInteractionSource?`       | `null`                           | Something else should react to the thumb. See [React to the thumb](#react-to-the-thumb).                                           |
+
+### An indicator only
+
+While the user can't scroll the list (`userScrollEnabled = false`, during an animation you run), pass `enabled = false`:
+
+```kotlin
+LazyColumn(
+    state = listState,
+    userScrollEnabled = !locked,
+    modifier = Modifier.scrollbar(listState, enabled = !locked),
+) { /* ... */ }
+```
+
+The bar still shows where the list is and fades as usual, but it ignores touches and the mouse, adds no accessibility actions, and leaves the screen's edge to the system's back gesture.
+
+### React to the thumb
+
+Pass a `MutableInteractionSource` to know when the thumb is held or hovered, for example to hide a floating button during a drag:
+
+```kotlin
+val thumbInteractions = remember { MutableInteractionSource() }
+val dragging by thumbInteractions.collectIsDraggedAsState()
+
+Modifier.scrollbar(listState, interactionSource = thumbInteractions)
+
+if (!dragging) AddButton()
+```
+
+It gets a `DragInteraction` from when the thumb is grabbed (a drag, a hold or a mouse press) until it's let go, and a `HoverInteraction` while a mouse is over the thumb. A quick tap isn't one: it goes through to the item under the thumb.
 
 ---
 
@@ -256,35 +288,43 @@ https://github.com/user-attachments/assets/6020fa97-ef11-4d9f-b312-928b86e9361f
 
 ### Lists with padding
 
-If your list has `contentPadding`, pass the same padding to the scrollbar so the track stays inside it:
+The track stays inside the list's own `contentPadding` on its own, so there's nothing to pass:
 
 ```kotlin
-val padding = PaddingValues(vertical = 16.dp)
-
 LazyColumn(
     state = listState,
-    contentPadding = padding,
-    modifier = Modifier.scrollbar(listState, contentPadding = padding),
+    contentPadding = PaddingValues(vertical = 16.dp),
+    modifier = Modifier.scrollbar(listState), // the track stops 16 dp from each end
 ) { /* ... */ }
 ```
+
+To stop the track somewhere else, pass `contentPadding` to the scrollbar; it's used instead of the list's. `PaddingValues(0.dp)` lets the track run the list's full length.
 
 Only the padding along the scroll axis is used: top and bottom for a vertical list. To move the bar away from the side edge, use `edgePadding` in the style (below).
 
 ### Edge-to-edge screens
 
-For a list that draws behind the status and navigation bars, pass the system bar insets the same way:
+A list that draws behind the status and navigation bars usually pads its items clear of them. The track follows that padding too:
 
 ```kotlin
-val insets = WindowInsets.systemBars.asPaddingValues()
-
 LazyColumn(
     state = listState,
-    contentPadding = insets,
-    modifier = Modifier.scrollbar(listState, contentPadding = insets),
+    contentPadding = WindowInsets.systemBars.asPaddingValues(),
+    modifier = Modifier.scrollbar(listState),
 ) { /* ... */ }
 ```
 
-The bar itself stays clear of the system bars and display cutouts on every side, even where you don't pass the insets. In landscape, a bar next to a navigation bar at the side of the screen sits beside it, not under it. Passing the insets is still what keeps your items out from under the bars.
+The bar itself stays clear of the system bars, display cutouts and system gesture zones on every side, even where the list isn't padded. Under them the system gets the touches, so the thumb couldn't be grabbed there. In landscape, a bar next to a navigation bar at the side of the screen sits beside it, not under it. Only the part of them the list actually sits under counts, so a list already clear of them isn't moved.
+
+That's the `windowInsets` parameter, `ScrollbarDefaults.windowInsets` by default. Change it when the bar should avoid something else too, or nothing:
+
+```kotlin
+// Also keep clear of a bar of your own drawn over the list's bottom
+Modifier.scrollbar(listState, windowInsets = ScrollbarDefaults.windowInsets.add(WindowInsets(bottom = 80.dp)))
+
+// Let the bar sit behind the system UI
+Modifier.scrollbar(listState, windowInsets = WindowInsets(0))
+```
 
 ### Gesture navigation
 
@@ -292,7 +332,7 @@ You don't need to do anything for Android's gesture navigation:
 
 - The visible thumb is excluded from the back gesture, so grabbing it never sends the user back.
 - If the list reaches the top or bottom of the screen, the track stays out of the system gesture zones there, and a horizontal bar is lifted above the bottom one.
-- The larger of your padding and the gesture zone is used, not the sum, so passing insets as `contentPadding` never pushes the track in twice.
+- The larger of the padding and the gesture zone is used, not the sum, so a list padded by the insets never pushes the track in twice.
 
 iOS has no way for apps to reserve part of a screen edge. A bar on the left edge can compete with the swipe-back gesture there, so keep the default right-hand side on iOS unless users move it themselves.
 
@@ -345,11 +385,38 @@ val scrollbarStyle = remember(colors) {
 Modifier.scrollbar(listState, style = scrollbarStyle)
 ```
 
+To change a few values of a style you already have, use `copy`:
+
+```kotlin
+val heldRed = scrollbarStyle.copy(pressedThumbColor = Color.Red)
+```
+
+Styles compare by value, so a style rebuilt with the same values counts as unchanged.
+
+Sizes and durations can't be negative or `Dp.Unspecified`: `style()`, `copy()` and `ScrollbarLabelStyle` throw an `IllegalArgumentException` for them.
+
+### One style for the whole app
+
+Instead of passing `style` to every scrollbar, provide it once near the root. Every `Modifier.scrollbar` below uses it, unless it's given a `style` of its own:
+
+```kotlin
+val colors = MaterialTheme.colorScheme
+val scrollbarStyle = remember(colors) {
+    ScrollbarDefaults.style(thumbColor = colors.onSurface.copy(alpha = 0.5f), pressedThumbColor = colors.primary)
+}
+
+CompositionLocalProvider(LocalScrollbarStyle provides scrollbarStyle) {
+    AppContent()
+}
+```
+
+On desktop and iOS, Compose has a `LocalScrollbarStyle` of its own, for its `VerticalScrollbar`. Import this one, from `io.github.amaanprobably.scrollbar`.
+
 ### Pick a thumb shape
 
 | Look                        | What it is                                                                                                                                      | Use it when                                                                                    |
 |-----------------------------|-------------------------------------------------------------------------------------------------------------------------------------------------|------------------------------------------------------------------------------------------------|
-| `ThumbAppearance.Capsule`   | A translucent capsule with a thin thumb inside. Android default.                                                                                | You want the classic touch fast-scroller look.                                                 |
+| `ThumbAppearance.Capsule`   | A translucent capsule with a thin thumb inside, which widens when held, up to half the capsule. Android default.                                | You want the classic touch fast-scroller look.                                                 |
 | `ThumbAppearance.Bar`       | One rounded bar that widens when held. iOS and desktop default.                                                                                 | You want something minimal, or a native iOS feel on Android.                                   |
 | `ThumbAppearance.Icon(...)` | Your own icon.                                                                                                                                  | You want a branded or playful thumb. See [Use your own icon](#use-your-own-icon-as-the-thumb). |
 
@@ -364,7 +431,7 @@ ScrollbarDefaults.style(thumbAppearance = ThumbAppearance.Bar)
 ```kotlin
 ScrollbarDefaults.style(
     thumbThickness = 6.dp,          // at rest
-    pressedThumbThickness = 10.dp,  // while held (Bar widens to it)
+    pressedThumbThickness = 10.dp,  // while held (Capsule stops at half the capsule)
     touchTargetThickness = 48.dp,   // the invisible grab strip along the edge
     capsuleThickness = 28.dp,       // Capsule look only
 )
@@ -388,6 +455,8 @@ ScrollbarDefaults.style(
 ```
 
 With `AutoHide`, the bar also shows once when the list first has something to scroll, so people can see there's more, then fades like after a scroll. After a drag it fades a little sooner: 1.2 s instead of 1.5 s with the default `hideDelay` (four fifths of whatever you set).
+
+Previews and screenshot tests show the bar as if it were `Always`, so you can see it in a still frame. An `Always` bar is on screen from the first frame, without fading in.
 
 Use `Always` for long reading screens, settings and desktop apps, where people like seeing where they are. Keep `AutoHide` for feeds and galleries, where the bar would cover content.
 
@@ -562,6 +631,8 @@ By default, the scrollbar already follows each platform:
 | `edgePadding`           | 4 dp                           | 3 dp                           | 2 dp                                          |
 | `capsuleThickness`      | 24 dp                          | 24 dp                          | 16 dp                                         |
 | `capsuleExtraLength`    | 16 dp                          | 16 dp                          | 8 dp                                          |
+| `thumbColor`            | 70% grey                       | 70% grey                       | 70% grey                                      |
+| `pressedThumbColor`     | Blue                           | Same as `thumbColor`           | Blue                                          |
 
 To give each platform its own style from shared code, without `expect`/`actual` or platform checks, use `platformStyle`. Each argument is a full style, so anything can differ. Pass only the platforms you want to change:
 
@@ -654,7 +725,7 @@ https://github.com/user-attachments/assets/74f9a4c8-0392-4a7f-b869-2a88df90c067
 
 With a mouse (on desktop, or a mouse connected to Android or an iPad):
 
-- Hovering near the bar reveals it and highlights the thumb. The `Bar` look widens halfway to `pressedThumbThickness`.
+- Hovering near the bar reveals it and highlights the thumb, halfway to its held look. The `Bar` look widens halfway to `pressedThumbThickness`.
 - Hovering the track previews the [label](#show-where-the-user-will-land) for that spot.
 - Clicking the track jumps there.
 - Dragging works as with a finger.
@@ -735,7 +806,7 @@ With `sectionHaptics` (on by default), it ticks once per page, because ticks onl
 
 ### Parameters
 
-The same as the list overload, minus `hasMore` and `minItemsToShow` (there are no items or pages to load; the bar hides whenever the content fits), plus:
+The same as the list overload, minus `hasMore` and `minItemsToShow` (there are no items or pages to load; the bar hides whenever the content fits). `contentPadding` is `PaddingValues(0.dp)` by default, as a scroll state has no padding of its own to read. Plus:
 
 | Parameter          | Type          | Default                | Use it when                                         |
 |--------------------|---------------|------------------------|-----------------------------------------------------|
@@ -773,17 +844,20 @@ Every public type, parameter and default.
 | `style(...)`                           | A style with the platform's look: capsule on Android, thin bar on iOS, compact bar on desktop.           |
 | `compactStyle(...)`                    | The desktop look on every platform: thin bar, mouse-sized grab area. Same parameters as `style`.         |
 | `platformStyle(android, ios, desktop)` | One of the three styles, picked for the platform it runs on. Each defaults to that platform's `style()`. |
+| `windowInsets`                         | What the bar keeps clear of by default: system bars, display cutouts and system gesture zones.           |
+
+`LocalScrollbarStyle` is the style a scrollbar uses when none is passed: `ScrollbarDefaults.style()` unless the app provides another. See [One style for the whole app](#one-style-for-the-whole-app).
 
 ### Style parameters
 
-All parameters of `style(...)` and `compactStyle(...)`. "Platform" means the value from the [platform table](#different-looks-per-platform).
+All parameters of `style(...)` and `compactStyle(...)`, and of `copy(...)` on a style. "Platform" means the value from the [platform table](#different-looks-per-platform).
 
 | Parameter               | Type                  | Default                | Description                                                                                                                                          |
 |-------------------------|-----------------------|------------------------|------------------------------------------------------------------------------------------------------------------------------------------------------|
 | `thumbAppearance`       | `ThumbAppearance`     | platform               | `Capsule`, `Bar` or `Icon(...)`.                                                                                                                     |
 | `thumbSizing`           | `ThumbSizing`         | platform               | `Automatic`, `Fixed(length)` or `Proportional(...)`.                                                                                                 |
 | `thumbThickness`        | `Dp`                  | platform               | Thumb width (height for horizontal bars) at rest.                                                                                                    |
-| `pressedThumbThickness` | `Dp`                  | platform               | Thumb width while held. The bar look widens to it, and halfway to it on mouse hover.                                                                 |
+| `pressedThumbThickness` | `Dp`                  | platform               | Thumb width while held, and halfway to it on mouse hover. The capsule look stops at half the capsule's width.                                        |
 | `touchTargetThickness`  | `Dp`                  | platform               | Width of the grab strip along the edge. Touches in it that miss the thumb still reach the list.                                                      |
 | `trackPadding`          | `Dp`                  | platform               | Space kept free at both ends of the track, along the scroll axis. `Capsule` and `Icon` keep at least `edgePadding` there.                            |
 | `edgePadding`           | `Dp`                  | platform               | Space between the bar and the list's edge.                                                                                                           |
@@ -793,8 +867,8 @@ All parameters of `style(...)` and `compactStyle(...)`. "Platform" means the val
 | `hideDelay`             | `Duration`            | `1.5.seconds`          | How long the bar stays after scrolling stops (`AutoHide` only). Four fifths of it after a drag.                                                      |
 | `fadeInDuration`        | `Duration`            | `150.milliseconds`     | Fade-in time.                                                                                                                                        |
 | `fadeOutDuration`       | `Duration`            | `300.milliseconds`     | Fade-out time.                                                                                                                                       |
-| `thumbColor`            | `Color`               | `Color(0x80808080)`    | Thumb color at rest.                                                                                                                                 |
-| `pressedThumbColor`     | `Color`               | `Color(0xFF2196F3)`    | Thumb color while held.                                                                                                                              |
+| `thumbColor`            | `Color`               | `Color(0xB3808080)`    | Thumb color at rest.                                                                                                                                 |
+| `pressedThumbColor`     | `Color`               | platform               | Thumb color while held: `Color(0xFF2196F3)` on Android and desktop, `thumbColor` on iOS.                                                             |
 | `capsuleColor`          | `Color`               | `Color(0x2E808080)`    | Capsule color (`Capsule` look only).                                                                                                                 |
 | `trackAppearance`       | `TrackAppearance`     | `TrackAppearance.None` | An optional visible track.                                                                                                                           |
 
@@ -866,7 +940,7 @@ ScrollbarLabel(sectionHaptics = true, style = ScrollbarLabelStyle()) { itemIndex
 ## Troubleshooting
 
 **The bar doesn't show.**
-It only shows when the list can scroll and has at least `minItemsToShow` items (10 by default). With `AutoHide`, it shows once when the list first has something to scroll, then stays hidden until the list is scrolled. Check that the modifier is on the lazy layout itself, and that you passed the same state object the layout uses.
+It only shows when the list can scroll, has at least `minItemsToShow` items (10 by default), and is long enough for the thumb to move. With `AutoHide`, it shows once when the list first has something to scroll, then stays hidden until the list is scrolled. Check that the modifier is on the lazy layout itself, and that you passed the same state object the layout uses.
 
 **The bar scrolls away with my Column.**
 `scrollbar` is chained after `verticalScroll`, so it's inside the scrolled content. Move it before: `.scrollbar(scrollState).verticalScroll(scrollState)`.

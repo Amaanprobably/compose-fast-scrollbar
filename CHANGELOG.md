@@ -3,6 +3,30 @@
 All notable changes to this project are documented here. The project follows
 [semantic versioning](https://semver.org). While it's on 0.x, minor versions may include breaking changes.
 
+## 0.3.0 (2026-12-01)
+
+Recompile against 0.3.0: the new parameters change the modifier's binary signature. Pass `Modifier.scrollbar` arguments by name, since `enabled` now comes right after `edge`.
+
+### Added
+- `windowInsets`: what the bar keeps clear of when the list draws behind it. The default, `ScrollbarDefaults.windowInsets`, is what it already avoided: the system bars, display cutouts and system gesture zones. Pass `WindowInsets(0)` to let it sit behind the system UI, or add your own, like a bar of yours drawn over the list's bottom.
+- `enabled`: `false` makes the bar only an indicator. It shows and fades as usual, but ignores touches and the mouse, adds no accessibility actions and leaves the screen's edge to the back gesture. For lists with `userScrollEnabled = false`.
+- `interactionSource`: a `DragInteraction` while the thumb is held and a `HoverInteraction` while a mouse is over it, to react elsewhere (hide a button during a drag, for example). A quick tap isn't one; it reaches the item under the thumb.
+- `LocalScrollbarStyle`: provide a style once and every scrollbar below uses it. A `style` passed to the modifier still wins.
+- `copy()` on `ScrollbarStyle` and `ScrollbarLabelStyle`, to change a few values of an existing style.
+- Styles compare by value: `ScrollbarStyle`, `ScrollbarLabelStyle`, `ThumbSizing.Fixed` and `Proportional`, `ThumbAppearance.Icon`, and `TrackAppearance.Line` and `Image`. A style rebuilt with the same values is equal to the old one.
+
+### Changed
+- On lazy lists and grids, the track follows the list's own `contentPadding`: the parameter is now `PaddingValues?` and `null` by default, which reads it from the list. Passing the same padding twice is no longer needed. If your list has padding you didn't pass, the track now stays inside it; pass `contentPadding = PaddingValues(0.dp)` for the old behavior. The `ScrollState` overload is unchanged, as a scroll state has no padding to read.
+- The idle thumb is a 70% grey (`Color(0xB3808080)`, was 50%), so it shows on light and dark backgrounds, like Material 3's scrollbars.
+- On iOS, the held thumb keeps its color and only widens, like the system scroll indicator. Android and desktop still turn blue.
+- In the `Capsule` look, the thumb widens no further than half the capsule. On desktop, and with `compactStyle(thumbAppearance = ThumbAppearance.Capsule)`, it no longer fills the capsule on hover or press; it changes color instead. Android's capsule and the `Bar` look are unchanged.
+- Negative sizes and durations, and `Dp.Unspecified`, now throw an `IllegalArgumentException` when the style is made, instead of drawing oddly.
+
+### Fixed
+- The bar shows in previews and screenshot tests, and an `Always` bar is on screen from the first frame instead of fading in.
+- Passing a different list state to the same scrollbar starts it fresh, instead of carrying over the old list's fade, glide or smoothed thumb length.
+- A thumb with no room to move (a list too short for it, like a small list in landscape) is no longer drawn. Before, it showed but sat still and couldn't be grabbed.
+
 ## 0.2.2 (2026-11-28)
 
 ### Changed

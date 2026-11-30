@@ -28,9 +28,9 @@ https://github.com/user-attachments/assets/8f0c4779-44e3-4107-b11b-78473a625502
 - **Steady thumb:** fixed length on lazy lists on touch screens, and it glides instead of jumping when items change.
 - **Label bubble** while dragging (a letter, date or section), with a haptic tick per section.
 - **Infinite feeds and chats:** `hasMore`, reversed lists, and pages that load mid-drag.
-- **Make it yours:** colors, sizes, your own icon as the thumb, and an optional visible track.
+- **Make it yours:** colors, sizes, your own icon as the thumb, an optional visible track, and one style for the whole app.
 - **Native on each platform:** capsule on Android, thin bar on iOS, and on desktop a proportional bar with hover and click-to-jump, always visible on Windows and Linux like the system's own.
-- **Edge-safe:** stays clear of system bars, display cutouts and Android gesture zones, and supports `contentPadding` and RTL.
+- **Edge-safe:** stays clear of system bars, display cutouts and Android gesture zones (or any insets you pass), follows the list's `contentPadding`, and supports RTL.
 - **Zero recompositions** while scrolling or dragging.
 
 ## Installation
@@ -38,7 +38,7 @@ https://github.com/user-attachments/assets/8f0c4779-44e3-4107-b11b-78473a625502
 ```kotlin
 // commonMain, or your app module in a plain Android project
 dependencies {
-    implementation("io.github.amaanprobably:compose-fast-scrollbar:0.2.2")
+    implementation("io.github.amaanprobably:compose-fast-scrollbar:0.3.0")
 }
 ```
 
@@ -105,15 +105,23 @@ Modifier.scrollbar(
 )
 ```
 
+### One style for the whole app
+
+```kotlin
+CompositionLocalProvider(LocalScrollbarStyle provides ScrollbarDefaults.style(thumbColor = brandColor)) {
+    AppContent() // every Modifier.scrollbar in here uses it
+}
+```
+
 ### The most used parameters
 
-| Parameter        | What it does                                                               |
-|------------------|----------------------------------------------------------------------------|
-| `edge`           | Which side the bar sits on (`ScrollbarEdge.Start` or `End`).               |
-| `contentPadding` | The list's padding, so the track stays clear of bars and insets.           |
-| `hasMore`        | `true` while more items can load. The thumb stops short of the end.        |
-| `style`          | The look, sizes, colors, visibility and timings.                           |
-| `label`          | A bubble next to the thumb while dragging.                                 |
+| Parameter        | What it does                                                                |
+|------------------|-----------------------------------------------------------------------------|
+| `edge`           | Which side the bar sits on (`ScrollbarEdge.Start` or `End`).                |
+| `contentPadding` | Where the track stops. Read from the list's own padding unless you pass it. |
+| `hasMore`        | `true` while more items can load. The thumb stops short of the end.         |
+| `style`          | The look, sizes, colors, visibility and timings.                            |
+| `label`          | A bubble next to the thumb while dragging.                                  |
 
 Every parameter, with when to use it, is in the [guide](GUIDE.md).
 
@@ -151,8 +159,8 @@ Details and workarounds are in [Troubleshooting](GUIDE.md#troubleshooting).
 
 ## Roadmap
 
-- `LazyVerticalStaggeredGrid` support (0.3)
-- TalkBack and VoiceOver actions, and keyboard support on desktop (0.4)
+- `LazyVerticalStaggeredGrid` support (0.4)
+- TalkBack and VoiceOver actions, and keyboard support on desktop (0.5)
 - Fine scrub: move the finger sideways to drag the thumb slower, for precise landing (opt-in)
 - Section snapping (opt-in)
 
