@@ -581,7 +581,18 @@ internal class StyleDefaults(
     val edgePadding: Dp,
     val capsuleThickness: Dp,
     val capsuleExtraLength: Dp,
+    val pressedThumbColor: Color,
 )
+
+/**
+ * The idle thumb: a mid-grey, the one shade that reads on light and dark backgrounds alike, as
+ * the library can't see the app's theme. 70%, like Material 3's scrollbars; at 50% it faded into
+ * both. Apps match their theme by passing their own colors.
+ */
+private val IdleThumbColor = Color(0xB3808080)
+
+/** The held thumb: a blue, so grabbing it clearly shows. Apps with a theme pass their own accent. */
+private val PressedThumbColor = Color(0xFF2196F3)
 
 /**
  * Android: a capsule with a thumb inside, like the platform fast scroller. The capsule is 24dp
@@ -600,11 +611,13 @@ internal val AndroidDefaults = StyleDefaults(
     edgePadding = 4.dp,
     capsuleThickness = 24.dp,
     capsuleExtraLength = 16.dp,
+    pressedThumbColor = PressedThumbColor,
 )
 
 /**
  * iOS: a thin bar that widens when grabbed, like the system scroll indicator, with the same
- * finger-sized grab area as Android.
+ * finger-sized grab area as Android. Like the system indicator, it keeps its color when grabbed:
+ * widening is what shows it's held.
  */
 internal val IosDefaults = StyleDefaults(
     thumbAppearance = ThumbAppearance.Bar,
@@ -617,6 +630,7 @@ internal val IosDefaults = StyleDefaults(
     edgePadding = 3.dp,
     capsuleThickness = 24.dp, // unused by Bar, same as Android for apps that switch to Capsule
     capsuleExtraLength = 16.dp,
+    pressedThumbColor = IdleThumbColor,
 )
 
 /**
@@ -635,6 +649,7 @@ internal val CompactDefaults = StyleDefaults(
     edgePadding = 2.dp,
     capsuleThickness = 16.dp,
     capsuleExtraLength = 8.dp,
+    pressedThumbColor = PressedThumbColor,
 )
 
 /** The defaults for the platform the library is running on. */
@@ -669,6 +684,10 @@ public object ScrollbarDefaults {
      * [ThumbSizing.Automatic]: a fixed 40dp handle on lazy lists, proportional on scrollable
      * Columns and Rows.
      *
+     * The colors are a mid-grey that reads on light and dark backgrounds, as the library can't see
+     * the app's theme: 70% when idle, and blue when held. On iOS the held thumb keeps its color and
+     * only widens, like the system indicator. Pass your theme's colors to match it.
+     *
      * The default `trackPadding` keeps the bar close to the ends of the track, like the system's
      * own scrollbars: 2dp on Android and desktop, 3dp on iOS. The capsule and an icon keep at
      * least their `edgePadding` at the ends, the same gap as at the side.
@@ -689,8 +708,8 @@ public object ScrollbarDefaults {
         hideDelay: Duration = 1_500.milliseconds,
         fadeInDuration: Duration = 150.milliseconds,
         fadeOutDuration: Duration = 300.milliseconds,
-        thumbColor: Color = Color(0x80808080),
-        pressedThumbColor: Color = Color(0xFF2196F3),
+        thumbColor: Color = IdleThumbColor,
+        pressedThumbColor: Color = PlatformDefaults.pressedThumbColor,
         capsuleColor: Color = Color(0x2E808080),
         trackAppearance: TrackAppearance = TrackAppearance.None,
     ): ScrollbarStyle = ScrollbarStyle(
@@ -764,8 +783,8 @@ public object ScrollbarDefaults {
         hideDelay: Duration = 1_500.milliseconds,
         fadeInDuration: Duration = 150.milliseconds,
         fadeOutDuration: Duration = 300.milliseconds,
-        thumbColor: Color = Color(0x80808080),
-        pressedThumbColor: Color = Color(0xFF2196F3),
+        thumbColor: Color = IdleThumbColor,
+        pressedThumbColor: Color = CompactDefaults.pressedThumbColor,
         capsuleColor: Color = Color(0x2E808080),
         trackAppearance: TrackAppearance = TrackAppearance.None,
     ): ScrollbarStyle = style(

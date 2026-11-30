@@ -80,6 +80,9 @@ private enum class Demo(val title: String) {
 
 private val itemCountOptions = listOf(5, 50, 10_000)
 
+/** The library's default colors, for "Default colors". */
+private val DefaultColorsStyle = ScrollbarDefaults.style()
+
 /**
  * Options that only change what's passed to `Modifier.scrollbar`, toggled from the last chip row.
  *
@@ -98,6 +101,9 @@ private val itemCountOptions = listOf(5, 50, 10_000)
  * - [interactionSource]: passed to every demo. The "Thumb:" text at the end of the row shows what
  *   it reports: "dragged" from grab to release (moving the bar included), "hovered" with a mouse
  *   over the thumb, and nothing for a quick tap, which goes to the row underneath.
+ * - [defaultColors]: the library's own colors instead of the brand's: a 70% grey thumb that turns
+ *   blue while held (on iOS it keeps its color and only widens), on light and dark themes
+ *   alike.
  */
 private data class ScrollbarOptions(
     val passPadding: Boolean = false,
@@ -105,6 +111,7 @@ private data class ScrollbarOptions(
     val enabled: Boolean = true,
     val swapList: Boolean = false,
     val interactionSource: MutableInteractionSource = MutableInteractionSource(),
+    val defaultColors: Boolean = false,
 )
 
 @Composable
@@ -150,10 +157,21 @@ internal fun PlaygroundScreen(onBack: () -> Unit) {
     var options by remember { mutableStateOf(ScrollbarOptions()) }
     val onEdgeChange: (ScrollbarEdge) -> Unit = { edge = it }
 
-    val style = brandScrollbarStyle(
+    val brandStyle = brandScrollbarStyle(
         visibility = if (alwaysVisible) ScrollbarVisibility.Always else ScrollbarVisibility.AutoHide,
         thumbAppearance = if (barLook) ThumbAppearance.Bar else ThumbAppearance.Capsule,
     )
+    val style = when {
+        options.defaultColors -> {
+            val defaults = DefaultColorsStyle
+            brandStyle.copy(
+                thumbColor = defaults.thumbColor,
+                pressedThumbColor = defaults.pressedThumbColor,
+                capsuleColor = defaults.capsuleColor,
+            )
+        }
+        else -> brandStyle
+    }
     val labelStyle = brandLabelStyle()
     val label = remember(showLabel, itemCount, labelStyle) {
         if (showLabel) ScrollbarLabel(style = labelStyle) { itemIndex -> sectionLetter(itemIndex, itemCount) } else null
@@ -269,6 +287,11 @@ private fun Controls(
                 selected = options.swapList,
                 text = "Swap list",
                 onClick = { onOptions(options.copy(swapList = !options.swapList)) },
+            )
+            Chip(
+                selected = options.defaultColors,
+                text = "Default colors",
+                onClick = { onOptions(options.copy(defaultColors = !options.defaultColors)) },
             )
             val dragged by options.interactionSource.collectIsDraggedAsState()
             val hovered by options.interactionSource.collectIsHoveredAsState()
