@@ -1,6 +1,10 @@
 package io.github.amaanprobably.scrollbar
 
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.DragInteraction
+import androidx.compose.foundation.interaction.HoverInteraction
+import androidx.compose.foundation.interaction.Interaction
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.WindowInsets
@@ -16,6 +20,7 @@ import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.ui.Modifier
@@ -31,6 +36,7 @@ import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.TouchInjectionScope
 import androidx.compose.ui.test.click
 import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.performMouseInput
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.runComposeUiTest
 import androidx.compose.ui.test.swipeUp
@@ -92,6 +98,7 @@ private fun TouchList(
     style: ScrollbarStyle = touchTestStyle,
     contentPadding: PaddingValues = PaddingValues(0.dp),
     enabled: Boolean = true,
+    interactionSource: MutableInteractionSource? = null,
 ) {
     LazyColumn(
         state = state,
@@ -108,6 +115,7 @@ private fun TouchList(
                 style = style,
                 label = probe.label,
                 onEdgeChange = { probe.edgeChanges += it },
+                interactionSource = interactionSource,
             ),
     ) {
         items(ids.size, key = { ids[it] }) { index ->
@@ -614,5 +622,54 @@ class ScrollbarTouchTest {
         }
         waitForIdle()
         assertTrue(probe.labelRequests > 0, "still visible, so the thumb could be grabbed")
+    }
+
+    @Test
+    fun aGrabbedThumbReportsADragFromGrabToRelease() = runComposeUiTest {
+        val probe = TouchProbe()
+        val source = MutableInteractionSource()
+        val interactions = mutableStateListOf<Interaction>()
+        setContent {
+            LaunchedEffect(source) { source.interactions.collect { interactions += it } }
+            TouchList(rememberLazyListState(), probe, interactionSource = source)
+        }
+        waitForIdle()
+
+        // A tap goes through to the row, so the thumb reports nothing.
+        onNodeWithTag(TOUCH_TAG).performTouchInput { click(thumbAtTop()) }
+        waitForIdle()
+        assertTrue(interactions.isEmpty(), "a tap isn't a thumb interaction")
+
+        onNodeWithTag(TOUCH_TAG).performTouchInput {
+            val start = thumbAtTop()
+            down(start)
+            moveInSteps(start, start + Offset(0f, 100.dp.toPx()))
+            up()
+        }
+        waitForIdle()
+        assertEquals(2, interactions.size, "a start and a stop")
+        val start = interactions[0] as DragInteraction.Start
+        assertEquals(start, (interactions[1] as DragInteraction.Stop).start)
+    }
+
+    @Test
+    fun aMouseOverTheThumbReportsAHover() = runComposeUiTest {
+        val probe = TouchProbe()
+        val source = MutableInteractionSource()
+        val interactions = mutableStateListOf<Interaction>()
+        setContent {
+            LaunchedEffect(source) { source.interactions.collect { interactions += it } }
+            TouchList(rememberLazyListState(), probe, interactionSource = source)
+        }
+        waitForIdle()
+        onNodeWithTag(TOUCH_TAG).performMouseInput {
+            moveTo(center)
+            moveTo(Offset(right - 10f, 28.dp.toPx()))
+            moveTo(center)
+        }
+        waitForIdle()
+        assertEquals(2, interactions.size, "an enter and an exit")
+        val enter = interactions[0] as HoverInteraction.Enter
+        assertEquals(enter, (interactions[1] as HoverInteraction.Exit).enter)
     }
 }

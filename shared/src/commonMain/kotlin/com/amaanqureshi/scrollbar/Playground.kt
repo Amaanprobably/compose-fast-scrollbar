@@ -2,6 +2,9 @@ package com.amaanqureshi.scrollbar
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsDraggedAsState
+import androidx.compose.foundation.interaction.collectIsHoveredAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -92,12 +95,16 @@ private val itemCountOptions = listOf(5, 50, 10_000)
  * - [swapList]: the Column demo switches to a second list state at the same spot, a 200-item list
  *   scrolled three quarters down. The thumb should appear there right away, not slide over from
  *   where the first list's thumb was, and still keep clear of the insets and padding.
+ * - [interactionSource]: passed to every demo. The "Thumb:" text at the end of the row shows what
+ *   it reports: "dragged" from grab to release (moving the bar included), "hovered" with a mouse
+ *   over the thumb, and nothing for a quick tap, which goes to the row underneath.
  */
 private data class ScrollbarOptions(
     val passPadding: Boolean = false,
     val avoidInsets: Boolean = true,
     val enabled: Boolean = true,
     val swapList: Boolean = false,
+    val interactionSource: MutableInteractionSource = MutableInteractionSource(),
 )
 
 @Composable
@@ -263,6 +270,16 @@ private fun Controls(
                 text = "Swap list",
                 onClick = { onOptions(options.copy(swapList = !options.swapList)) },
             )
+            val dragged by options.interactionSource.collectIsDraggedAsState()
+            val hovered by options.interactionSource.collectIsHoveredAsState()
+            Text(
+                text = when {
+                    dragged -> "Thumb: dragged"
+                    hovered -> "Thumb: hovered"
+                    else -> "Thumb: idle"
+                },
+                style = MaterialTheme.typography.labelLarge,
+            )
         }
     }
 }
@@ -350,8 +367,14 @@ private fun ColumnDemo(
         reverseLayout = reverseLayout,
         contentPadding = padding,
         modifier = modifier.scrollbar(
-            listState, edge = edge, enabled = options.enabled, contentPadding = padding.takeIf { options.passPadding },
-            windowInsets = options.windowInsets(), style = style, label = label,
+            listState,
+            edge = edge,
+            enabled = options.enabled,
+            contentPadding = padding.takeIf { options.passPadding },
+            windowInsets = options.windowInsets(),
+            style = style,
+            label = label,
+            interactionSource = options.interactionSource,
             onEdgeChange = onEdgeChange,
         ),
     ) {
@@ -385,8 +408,14 @@ private fun GridDemo(
         reverseLayout = reverseLayout,
         contentPadding = padding,
         modifier = modifier.scrollbar(
-            gridState, edge = edge, enabled = options.enabled, contentPadding = padding.takeIf { options.passPadding },
-            windowInsets = options.windowInsets(), style = style, label = label,
+            gridState,
+            edge = edge,
+            enabled = options.enabled,
+            contentPadding = padding.takeIf { options.passPadding },
+            windowInsets = options.windowInsets(),
+            style = style,
+            label = label,
+            interactionSource = options.interactionSource,
             onEdgeChange = onEdgeChange,
         ),
     ) {
@@ -426,8 +455,14 @@ private fun RowDemo(
         reverseLayout = reverseLayout,
         contentPadding = padding,
         modifier = modifier.scrollbar(
-            listState, edge = edge, enabled = options.enabled, contentPadding = padding.takeIf { options.passPadding },
-            windowInsets = options.windowInsets(), style = style, label = label,
+            listState,
+            edge = edge,
+            enabled = options.enabled,
+            contentPadding = padding.takeIf { options.passPadding },
+            windowInsets = options.windowInsets(),
+            style = style,
+            label = label,
+            interactionSource = options.interactionSource,
             onEdgeChange = onEdgeChange,
         ),
     ) {

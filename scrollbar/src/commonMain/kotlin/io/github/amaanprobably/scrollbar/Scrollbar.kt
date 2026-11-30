@@ -9,6 +9,9 @@ import androidx.compose.foundation.gestures.Orientation
 import androidx.compose.foundation.gestures.ScrollableState
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.foundation.interaction.DragInteraction
+import androidx.compose.foundation.interaction.HoverInteraction
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.gestures.stopScroll
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.WindowInsets
@@ -834,6 +837,12 @@ internal val DefaultScrollbarStyle: ScrollbarStyle = ScrollbarDefaults.style()
  * second, or the system long-press timeout if that's longer), drag it across, and it snaps to the
  * nearest edge. Store the new edge and pass it back
  * as [edge], like any setting. Touch only. Off when `null`.
+ * @param interactionSource Receives the thumb's interactions, to react to them elsewhere (hide a
+ * button while the thumb is dragged, for example): a [DragInteraction] from when the thumb is
+ * grabbed (a drag, a hold or a mouse press) until it's let go, moving the bar to the other side
+ * included, and a [HoverInteraction] while a mouse is over the thumb. A quick tap isn't one: it
+ * goes through to the item under the thumb. Interactions emitted into it from elsewhere don't
+ * change how the bar looks.
  */
 @Composable
 public fun Modifier.scrollbar(
@@ -849,11 +858,12 @@ public fun Modifier.scrollbar(
     scrollToStartLabel: String? = null,
     scrollToEndLabel: String? = null,
     onEdgeChange: ((ScrollbarEdge) -> Unit)? = null,
+    interactionSource: MutableInteractionSource? = null,
 ): Modifier {
     val target = remember(listState) { ListScrollbarTarget(listState) }
     return scrollbarFor(
         target, edge, enabled, contentPadding, windowInsets, minItemsToShow, hasMore, style, label,
-        scrollToStartLabel, scrollToEndLabel, onEdgeChange,
+        scrollToStartLabel, scrollToEndLabel, onEdgeChange, interactionSource,
     )
 }
 
@@ -879,11 +889,12 @@ public fun Modifier.scrollbar(
     scrollToStartLabel: String? = null,
     scrollToEndLabel: String? = null,
     onEdgeChange: ((ScrollbarEdge) -> Unit)? = null,
+    interactionSource: MutableInteractionSource? = null,
 ): Modifier {
     val target = remember(gridState) { GridScrollbarTarget(gridState) }
     return scrollbarFor(
         target, edge, enabled, contentPadding, windowInsets, minItemsToShow, hasMore, style, label,
-        scrollToStartLabel, scrollToEndLabel, onEdgeChange,
+        scrollToStartLabel, scrollToEndLabel, onEdgeChange, interactionSource,
     )
 }
 
@@ -934,13 +945,14 @@ public fun Modifier.scrollbar(
     scrollToStartLabel: String? = null,
     scrollToEndLabel: String? = null,
     onEdgeChange: ((ScrollbarEdge) -> Unit)? = null,
+    interactionSource: MutableInteractionSource? = null,
 ): Modifier {
     val target = remember(scrollState, orientation, reverseScrolling) {
         ScrollStateScrollbarTarget(scrollState, orientation == Orientation.Vertical, reverseScrolling)
     }
     return scrollbarFor(
         target, edge, enabled, contentPadding, windowInsets, minItemsToShow = 0, hasMore = false, style, label,
-        scrollToStartLabel, scrollToEndLabel, onEdgeChange,
+        scrollToStartLabel, scrollToEndLabel, onEdgeChange, interactionSource,
     )
 }
 
@@ -1861,6 +1873,12 @@ private class ScrollbarController(
     fun setThumbHovered(hovered: Boolean) {
         if (hovered == thumbHovered) return
         thumbHovered = hovered
+        if (hovered) {
+            hoverInteraction = HoverInteraction.Enter().also { enter -> interactionSource?.tryEmit(enter) }
+        } else {
+            hoverInteraction?.let { enter -> interactionSource?.tryEmit(HoverInteraction.Exit(enter)) }
+            hoverInteraction = null
+        }
         thumbHoverJob?.cancel()
         thumbHoverJob = scope.launch { thumbHover.animateTo(if (hovered) 1f else 0f, tween(120)) }
     }
@@ -1924,15 +1942,44 @@ private class ScrollbarController(
         return lerp(edgeSnapFrom - thumbCrossLength / 2f, restingCrossStart, snap)
     }
 
+    /**
+     * Where the thumb's drag and hover interactions go. Changing it ends the open ones on the old
+     * source, so nothing listening there is left thinking the thumb is still held.
+     */
+    var interactionSource: MutableInteractionSource? = null
+        set(value) {
+            if (value == field) return
+            finishInteractions()
+            field = value
+        }
+    private var dragInteraction: DragInteraction.Start? = null
+    private var hoverInteraction: HoverInteraction.Enter? = null
+
+    /** Ends any open drag or hover interaction: a cancel and an exit. */
+    private fun finishInteractions() {
+        dragInteraction?.let { start -> interactionSource?.tryEmit(DragInteraction.Cancel(start)) }
+        hoverInteraction?.let { enter -> interactionSource?.tryEmit(HoverInteraction.Exit(enter)) }
+        dragInteraction = null
+        hoverInteraction = null
+    }
+
     fun beginDrag(progress: Float) {
         replaceGlide(0f, lowerBound = 0f, upperBound = 0f) {}
         lastDrawnCount = NO_BASELINE
         dragProgress = progress
         dragging = true
+        dragInteraction = DragInteraction.Start().also { start -> interactionSource?.tryEmit(start) }
         signalActivity()
     }
 
-    fun endDrag() {
+    /** [canceled]: the system or a parent took the touch, or the gesture was cut short. */
+    fun endDrag(canceled: Boolean) {
+        dragInteraction?.let { start ->
+            interactionSource?.tryEmit(
+                if (canceled) DragInteraction.Cancel(start) else DragInteraction.Stop(start),
+            )
+        }
+        dragInteraction = null
         settleFrom = (dragProgress + glideOffset).coerceIn(0f, 1f)
         replaceGlide(0f, lowerBound = 0f, upperBound = 0f) {}
         lastDrawnCount = NO_BASELINE
@@ -1948,6 +1995,7 @@ private class ScrollbarController(
     }
 
     fun close() {
+        finishInteractions()
         fadeJob?.cancel()
         glideJob?.cancel()
         thumbHoverJob?.cancel()
@@ -2285,6 +2333,7 @@ private fun Modifier.scrollbarFor(
     scrollToStartLabel: String?,
     scrollToEndLabel: String?,
     onEdgeChange: ((ScrollbarEdge) -> Unit)?,
+    interactionSource: MutableInteractionSource?,
 ): Modifier {
     val haptics = LocalHapticFeedback.current
     val layoutDirection = LocalLayoutDirection.current
@@ -2321,7 +2370,10 @@ private fun Modifier.scrollbarFor(
     val density = LocalDensity.current
     val windowInfo = LocalWindowInfo.current
 
-    SideEffect { controller.style = style }
+    SideEffect {
+        controller.style = style
+        controller.interactionSource = interactionSource
+    }
     DisposableEffect(controller) { onDispose { controller.close() } }
     DisposableEffect(controller, edgeGuard) { onDispose { controller.releaseThumb(edgeGuard) } }
 
@@ -2476,6 +2528,8 @@ private fun Modifier.scrollbarFor(
             val labelConfig = currentConfig.label
             var lastLabelIndex = Int.MIN_VALUE
             var countWatcher: Job? = null
+            // Set on a real lift; anything else ending the drag counts as a cancel.
+            var released = false
             try {
                 controller.frozenFraction = shownFraction
                 controller.endHover() // a press replaces any hover preview
@@ -2612,6 +2666,7 @@ private fun Modifier.scrollbarFor(
                         // that is already consumed. It puts a picked-up bar back instead of
                         // dropping it on the side it was carried to.
                         val canceled = change.isConsumed
+                        released = !canceled
                         change.consume()
                         if (controller.movingEdge && !canceled) {
                             // Dropped: the nearest edge wins. The app stores it and passes it
@@ -2656,7 +2711,7 @@ private fun Modifier.scrollbarFor(
                 // Runs on lift, cancel, and pointer-input restart, so no stuck state.
                 countWatcher?.cancel()
                 controller.endEdgeMove() // canceled while picked up: glide back
-                controller.endDrag()
+                controller.endDrag(canceled = !released)
             }
         }
     }
