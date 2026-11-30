@@ -117,26 +117,15 @@ internal fun brandScrollbarStyle(
 ): ScrollbarStyle {
     val colors = MaterialTheme.colorScheme
     return remember(colors.primary, colors.onSurface, visibility, thumbAppearance, thumbSizing) {
-        val thumbColor = colors.onSurface
-        val capsuleColor = colors.onSurface.copy(alpha = 0.25f)
-        when {
-            thumbAppearance != null && thumbSizing != null -> ScrollbarDefaults.style(
-                visibility = visibility, thumbAppearance = thumbAppearance, thumbSizing = thumbSizing,
-                thumbColor = thumbColor, pressedThumbColor = colors.primary, capsuleColor = capsuleColor,
-            )
-            thumbAppearance != null -> ScrollbarDefaults.style(
-                visibility = visibility, thumbAppearance = thumbAppearance,
-                thumbColor = thumbColor, pressedThumbColor = colors.primary, capsuleColor = capsuleColor,
-            )
-            thumbSizing != null -> ScrollbarDefaults.style(
-                visibility = visibility, thumbSizing = thumbSizing,
-                thumbColor = thumbColor, pressedThumbColor = colors.primary, capsuleColor = capsuleColor,
-            )
-            else -> ScrollbarDefaults.style(
-                visibility = visibility,
-                thumbColor = thumbColor, pressedThumbColor = colors.primary, capsuleColor = capsuleColor,
-            )
-        }
+        val platformStyle = ScrollbarDefaults.style()
+        platformStyle.copy(
+            visibility = visibility,
+            thumbAppearance = thumbAppearance ?: platformStyle.thumbAppearance,
+            thumbSizing = thumbSizing ?: platformStyle.thumbSizing,
+            thumbColor = colors.onSurface,
+            pressedThumbColor = colors.primary,
+            capsuleColor = colors.onSurface.copy(alpha = 0.25f),
+        )
     }
 }
 

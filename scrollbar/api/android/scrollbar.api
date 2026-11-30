@@ -3,6 +3,7 @@ public final class io/github/amaanprobably/scrollbar/ScrollbarDefaults {
 	public static final field INSTANCE Lio/github/amaanprobably/scrollbar/ScrollbarDefaults;
 	public final fun compactStyle-L05fZa4 (FFLio/github/amaanprobably/scrollbar/ThumbSizing;Lio/github/amaanprobably/scrollbar/ThumbAppearance;Lio/github/amaanprobably/scrollbar/ScrollbarVisibility;FFFFFJJJJJJLio/github/amaanprobably/scrollbar/TrackAppearance;)Lio/github/amaanprobably/scrollbar/ScrollbarStyle;
 	public static synthetic fun compactStyle-L05fZa4$default (Lio/github/amaanprobably/scrollbar/ScrollbarDefaults;FFLio/github/amaanprobably/scrollbar/ThumbSizing;Lio/github/amaanprobably/scrollbar/ThumbAppearance;Lio/github/amaanprobably/scrollbar/ScrollbarVisibility;FFFFFJJJJJJLio/github/amaanprobably/scrollbar/TrackAppearance;ILjava/lang/Object;)Lio/github/amaanprobably/scrollbar/ScrollbarStyle;
+	public final fun getWindowInsets (Landroidx/compose/runtime/Composer;I)Landroidx/compose/foundation/layout/WindowInsets;
 	public final fun platformStyle (Lio/github/amaanprobably/scrollbar/ScrollbarStyle;Lio/github/amaanprobably/scrollbar/ScrollbarStyle;Lio/github/amaanprobably/scrollbar/ScrollbarStyle;)Lio/github/amaanprobably/scrollbar/ScrollbarStyle;
 	public static synthetic fun platformStyle$default (Lio/github/amaanprobably/scrollbar/ScrollbarDefaults;Lio/github/amaanprobably/scrollbar/ScrollbarStyle;Lio/github/amaanprobably/scrollbar/ScrollbarStyle;Lio/github/amaanprobably/scrollbar/ScrollbarStyle;ILjava/lang/Object;)Lio/github/amaanprobably/scrollbar/ScrollbarStyle;
 	public final fun style-L05fZa4 (FFLio/github/amaanprobably/scrollbar/ThumbSizing;Lio/github/amaanprobably/scrollbar/ThumbAppearance;Lio/github/amaanprobably/scrollbar/ScrollbarVisibility;FFFFFJJJJJJLio/github/amaanprobably/scrollbar/TrackAppearance;)Lio/github/amaanprobably/scrollbar/ScrollbarStyle;
@@ -18,9 +19,9 @@ public final class io/github/amaanprobably/scrollbar/ScrollbarEdge : java/lang/E
 }
 
 public final class io/github/amaanprobably/scrollbar/ScrollbarKt {
-	public static final fun scrollbar (Landroidx/compose/ui/Modifier;Landroidx/compose/foundation/ScrollState;Landroidx/compose/foundation/gestures/Orientation;ZLio/github/amaanprobably/scrollbar/ScrollbarEdge;Landroidx/compose/foundation/layout/PaddingValues;Lio/github/amaanprobably/scrollbar/ScrollbarStyle;Lio/github/amaanprobably/scrollbar/ScrollbarLabel;Ljava/lang/String;Ljava/lang/String;Lkotlin/jvm/functions/Function1;Landroidx/compose/runtime/Composer;III)Landroidx/compose/ui/Modifier;
-	public static final fun scrollbar (Landroidx/compose/ui/Modifier;Landroidx/compose/foundation/lazy/LazyListState;Lio/github/amaanprobably/scrollbar/ScrollbarEdge;Landroidx/compose/foundation/layout/PaddingValues;IZLio/github/amaanprobably/scrollbar/ScrollbarStyle;Lio/github/amaanprobably/scrollbar/ScrollbarLabel;Ljava/lang/String;Ljava/lang/String;Lkotlin/jvm/functions/Function1;Landroidx/compose/runtime/Composer;III)Landroidx/compose/ui/Modifier;
-	public static final fun scrollbar (Landroidx/compose/ui/Modifier;Landroidx/compose/foundation/lazy/grid/LazyGridState;Lio/github/amaanprobably/scrollbar/ScrollbarEdge;Landroidx/compose/foundation/layout/PaddingValues;IZLio/github/amaanprobably/scrollbar/ScrollbarStyle;Lio/github/amaanprobably/scrollbar/ScrollbarLabel;Ljava/lang/String;Ljava/lang/String;Lkotlin/jvm/functions/Function1;Landroidx/compose/runtime/Composer;III)Landroidx/compose/ui/Modifier;
+	public static final fun scrollbar (Landroidx/compose/ui/Modifier;Landroidx/compose/foundation/ScrollState;Landroidx/compose/foundation/gestures/Orientation;ZLio/github/amaanprobably/scrollbar/ScrollbarEdge;ZLandroidx/compose/foundation/layout/PaddingValues;Landroidx/compose/foundation/layout/WindowInsets;Lio/github/amaanprobably/scrollbar/ScrollbarStyle;Lio/github/amaanprobably/scrollbar/ScrollbarLabel;Ljava/lang/String;Ljava/lang/String;Lkotlin/jvm/functions/Function1;Landroidx/compose/runtime/Composer;III)Landroidx/compose/ui/Modifier;
+	public static final fun scrollbar (Landroidx/compose/ui/Modifier;Landroidx/compose/foundation/lazy/LazyListState;Lio/github/amaanprobably/scrollbar/ScrollbarEdge;ZLandroidx/compose/foundation/layout/PaddingValues;Landroidx/compose/foundation/layout/WindowInsets;IZLio/github/amaanprobably/scrollbar/ScrollbarStyle;Lio/github/amaanprobably/scrollbar/ScrollbarLabel;Ljava/lang/String;Ljava/lang/String;Lkotlin/jvm/functions/Function1;Landroidx/compose/runtime/Composer;III)Landroidx/compose/ui/Modifier;
+	public static final fun scrollbar (Landroidx/compose/ui/Modifier;Landroidx/compose/foundation/lazy/grid/LazyGridState;Lio/github/amaanprobably/scrollbar/ScrollbarEdge;ZLandroidx/compose/foundation/layout/PaddingValues;Landroidx/compose/foundation/layout/WindowInsets;IZLio/github/amaanprobably/scrollbar/ScrollbarStyle;Lio/github/amaanprobably/scrollbar/ScrollbarLabel;Ljava/lang/String;Ljava/lang/String;Lkotlin/jvm/functions/Function1;Landroidx/compose/runtime/Composer;III)Landroidx/compose/ui/Modifier;
 }
 
 public final class io/github/amaanprobably/scrollbar/ScrollbarLabel {
@@ -37,6 +38,9 @@ public final class io/github/amaanprobably/scrollbar/ScrollbarLabelStyle {
 	public fun <init> ()V
 	public synthetic fun <init> (Landroidx/compose/ui/text/TextStyle;JJFFFFILkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public synthetic fun <init> (Landroidx/compose/ui/text/TextStyle;JJFFFFLkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun copy-Uz_AcS0 (Landroidx/compose/ui/text/TextStyle;JJFFFF)Lio/github/amaanprobably/scrollbar/ScrollbarLabelStyle;
+	public static synthetic fun copy-Uz_AcS0$default (Lio/github/amaanprobably/scrollbar/ScrollbarLabelStyle;Landroidx/compose/ui/text/TextStyle;JJFFFFILjava/lang/Object;)Lio/github/amaanprobably/scrollbar/ScrollbarLabelStyle;
+	public fun equals (Ljava/lang/Object;)Z
 	public final fun getBubbleColor-0d7_KjU ()J
 	public final fun getCornerRadius-D9Ej5fM ()F
 	public final fun getGap-D9Ej5fM ()F
@@ -44,10 +48,14 @@ public final class io/github/amaanprobably/scrollbar/ScrollbarLabelStyle {
 	public final fun getTextColor-0d7_KjU ()J
 	public final fun getTextStyle ()Landroidx/compose/ui/text/TextStyle;
 	public final fun getVerticalPadding-D9Ej5fM ()F
+	public fun hashCode ()I
 }
 
 public final class io/github/amaanprobably/scrollbar/ScrollbarStyle {
 	public static final field $stable I
+	public final fun copy-L05fZa4 (FFLio/github/amaanprobably/scrollbar/ThumbSizing;Lio/github/amaanprobably/scrollbar/ThumbAppearance;Lio/github/amaanprobably/scrollbar/ScrollbarVisibility;FFFFFJJJJJJLio/github/amaanprobably/scrollbar/TrackAppearance;)Lio/github/amaanprobably/scrollbar/ScrollbarStyle;
+	public static synthetic fun copy-L05fZa4$default (Lio/github/amaanprobably/scrollbar/ScrollbarStyle;FFLio/github/amaanprobably/scrollbar/ThumbSizing;Lio/github/amaanprobably/scrollbar/ThumbAppearance;Lio/github/amaanprobably/scrollbar/ScrollbarVisibility;FFFFFJJJJJJLio/github/amaanprobably/scrollbar/TrackAppearance;ILjava/lang/Object;)Lio/github/amaanprobably/scrollbar/ScrollbarStyle;
+	public fun equals (Ljava/lang/Object;)Z
 	public final fun getCapsuleColor-0d7_KjU ()J
 	public final fun getCapsuleExtraLength-D9Ej5fM ()F
 	public final fun getCapsuleThickness-D9Ej5fM ()F
@@ -65,6 +73,7 @@ public final class io/github/amaanprobably/scrollbar/ScrollbarStyle {
 	public final fun getTrackAppearance ()Lio/github/amaanprobably/scrollbar/TrackAppearance;
 	public final fun getTrackPadding-D9Ej5fM ()F
 	public final fun getVisibility ()Lio/github/amaanprobably/scrollbar/ScrollbarVisibility;
+	public fun hashCode ()I
 }
 
 public final class io/github/amaanprobably/scrollbar/ScrollbarVisibility : java/lang/Enum {
@@ -98,11 +107,13 @@ public final class io/github/amaanprobably/scrollbar/ThumbAppearance$Icon : io/g
 	public static final field $stable I
 	public synthetic fun <init> (Landroidx/compose/ui/graphics/painter/Painter;JLandroidx/compose/ui/graphics/painter/Painter;JFILkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public synthetic fun <init> (Landroidx/compose/ui/graphics/painter/Painter;JLandroidx/compose/ui/graphics/painter/Painter;JFLkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun equals (Ljava/lang/Object;)Z
 	public final fun getIdle ()Landroidx/compose/ui/graphics/painter/Painter;
 	public final fun getPressed ()Landroidx/compose/ui/graphics/painter/Painter;
 	public final fun getPressedScale ()F
 	public final fun getSize-MYxV2XQ ()J
 	public final fun getTint-0d7_KjU ()J
+	public fun hashCode ()I
 }
 
 public abstract interface class io/github/amaanprobably/scrollbar/ThumbSizing {
@@ -121,7 +132,9 @@ public final class io/github/amaanprobably/scrollbar/ThumbSizing$Fixed : io/gith
 	public fun <init> ()V
 	public synthetic fun <init> (FILkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public synthetic fun <init> (FLkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun equals (Ljava/lang/Object;)Z
 	public final fun getLength-D9Ej5fM ()F
+	public fun hashCode ()I
 }
 
 public final class io/github/amaanprobably/scrollbar/ThumbSizing$Proportional : io/github/amaanprobably/scrollbar/ThumbSizing {
@@ -129,9 +142,11 @@ public final class io/github/amaanprobably/scrollbar/ThumbSizing$Proportional : 
 	public fun <init> ()V
 	public synthetic fun <init> (FFZILkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public synthetic fun <init> (FFZLkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun equals (Ljava/lang/Object;)Z
 	public final fun getMaxLengthFraction ()F
 	public final fun getMinLength-D9Ej5fM ()F
 	public final fun getSmoothed ()Z
+	public fun hashCode ()I
 }
 
 public abstract interface class io/github/amaanprobably/scrollbar/TrackAppearance {
@@ -141,12 +156,14 @@ public final class io/github/amaanprobably/scrollbar/TrackAppearance$Image : io/
 	public static final field $stable I
 	public synthetic fun <init> (Landroidx/compose/ui/graphics/painter/Painter;FLio/github/amaanprobably/scrollbar/TrackExtent;Lio/github/amaanprobably/scrollbar/TrackFit;FJILkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public synthetic fun <init> (Landroidx/compose/ui/graphics/painter/Painter;FLio/github/amaanprobably/scrollbar/TrackExtent;Lio/github/amaanprobably/scrollbar/TrackFit;FJLkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun equals (Ljava/lang/Object;)Z
 	public final fun getExtent ()Lio/github/amaanprobably/scrollbar/TrackExtent;
 	public final fun getFit ()Lio/github/amaanprobably/scrollbar/TrackFit;
 	public final fun getPainter ()Landroidx/compose/ui/graphics/painter/Painter;
 	public final fun getThickness-D9Ej5fM ()F
 	public final fun getTileLength-D9Ej5fM ()F
 	public final fun getTint-0d7_KjU ()J
+	public fun hashCode ()I
 }
 
 public final class io/github/amaanprobably/scrollbar/TrackAppearance$Line : io/github/amaanprobably/scrollbar/TrackAppearance {
@@ -154,9 +171,11 @@ public final class io/github/amaanprobably/scrollbar/TrackAppearance$Line : io/g
 	public fun <init> ()V
 	public synthetic fun <init> (JFLio/github/amaanprobably/scrollbar/TrackExtent;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public synthetic fun <init> (JFLio/github/amaanprobably/scrollbar/TrackExtent;Lkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun equals (Ljava/lang/Object;)Z
 	public final fun getColor-0d7_KjU ()J
 	public final fun getExtent ()Lio/github/amaanprobably/scrollbar/TrackExtent;
 	public final fun getThickness-D9Ej5fM ()F
+	public fun hashCode ()I
 }
 
 public final class io/github/amaanprobably/scrollbar/TrackAppearance$None : io/github/amaanprobably/scrollbar/TrackAppearance {

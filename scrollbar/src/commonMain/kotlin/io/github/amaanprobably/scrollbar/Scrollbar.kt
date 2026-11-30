@@ -136,6 +136,10 @@ public sealed interface ThumbSizing {
         init {
             require(length > 0.dp) { "length must be positive" }
         }
+
+        override fun equals(other: Any?): Boolean = other is Fixed && length == other.length
+
+        override fun hashCode(): Int = length.hashCode()
     }
 
     /**
@@ -153,6 +157,14 @@ public sealed interface ThumbSizing {
                 "maxLengthFraction must be between 0f and 1f"
             }
         }
+
+        // What equals and hashCode compare.
+        private fun comparedValues() = listOf(minLength, maxLengthFraction, smoothed)
+
+        override fun equals(other: Any?): Boolean =
+            this === other || other is Proportional && comparedValues() == other.comparedValues()
+
+        override fun hashCode(): Int = comparedValues().hashCode()
     }
 }
 
@@ -215,6 +227,15 @@ public sealed interface ThumbAppearance {
         // Built once, not per frame.
         internal val colorFilter: ColorFilter? =
             if (tint.isSpecified) ColorFilter.tint(tint) else null
+
+        // What equals and hashCode compare. Painters compare with their own equals, which for most
+        // is by instance: one more reason to remember them.
+        private fun comparedValues() = listOf(idle, size, pressed, tint, pressedScale)
+
+        override fun equals(other: Any?): Boolean =
+            this === other || other is Icon && comparedValues() == other.comparedValues()
+
+        override fun hashCode(): Int = comparedValues().hashCode()
     }
 }
 
@@ -265,6 +286,14 @@ public sealed interface TrackAppearance {
         init {
             require(thickness > 0.dp) { "thickness must be positive" }
         }
+
+        // What equals and hashCode compare.
+        private fun comparedValues() = listOf(color, thickness, extent)
+
+        override fun equals(other: Any?): Boolean =
+            this === other || other is Line && comparedValues() == other.comparedValues()
+
+        override fun hashCode(): Int = comparedValues().hashCode()
     }
 
     /**
@@ -301,6 +330,15 @@ public sealed interface TrackAppearance {
         // Built once, not per frame.
         internal val colorFilter: ColorFilter? =
             if (tint.isSpecified) ColorFilter.tint(tint) else null
+
+        // What equals and hashCode compare. Painters compare with their own equals, which for most
+        // is by instance: one more reason to remember them.
+        private fun comparedValues() = listOf(painter, thickness, extent, fit, tileLength, tint)
+
+        override fun equals(other: Any?): Boolean =
+            this === other || other is Image && comparedValues() == other.comparedValues()
+
+        override fun hashCode(): Int = comparedValues().hashCode()
     }
 }
 
@@ -332,7 +370,42 @@ public class ScrollbarLabelStyle(
     public val verticalPadding: Dp = 8.dp,
     /** Distance between the thumb and the bubble. */
     public val gap: Dp = 8.dp,
-)
+) {
+    /** A copy with some values changed. */
+    public fun copy(
+        textStyle: TextStyle = this.textStyle,
+        textColor: Color = this.textColor,
+        bubbleColor: Color = this.bubbleColor,
+        cornerRadius: Dp = this.cornerRadius,
+        horizontalPadding: Dp = this.horizontalPadding,
+        verticalPadding: Dp = this.verticalPadding,
+        gap: Dp = this.gap,
+    ): ScrollbarLabelStyle = ScrollbarLabelStyle(
+        textStyle = textStyle,
+        textColor = textColor,
+        bubbleColor = bubbleColor,
+        cornerRadius = cornerRadius,
+        horizontalPadding = horizontalPadding,
+        verticalPadding = verticalPadding,
+        gap = gap,
+    )
+
+    // What equals and hashCode compare.
+    private fun comparedValues() = listOf(
+        textStyle,
+        textColor,
+        bubbleColor,
+        cornerRadius,
+        horizontalPadding,
+        verticalPadding,
+        gap,
+    )
+
+    override fun equals(other: Any?): Boolean =
+        this === other || other is ScrollbarLabelStyle && comparedValues() == other.comparedValues()
+
+    override fun hashCode(): Int = comparedValues().hashCode()
+}
 
 /**
  * A bubble that follows the thumb while it is dragged and shows where you are in the list, for
@@ -384,7 +457,75 @@ public class ScrollbarStyle internal constructor(
     public val pressedThumbColor: Color,
     public val capsuleColor: Color,
     public val trackAppearance: TrackAppearance,
-)
+) {
+    /**
+     * A copy with some values changed, for example the platform's style with your own colors:
+     * `ScrollbarDefaults.style().copy(pressedThumbColor = brandColor)`.
+     */
+    public fun copy(
+        thumbThickness: Dp = this.thumbThickness,
+        pressedThumbThickness: Dp = this.pressedThumbThickness,
+        thumbSizing: ThumbSizing = this.thumbSizing,
+        thumbAppearance: ThumbAppearance = this.thumbAppearance,
+        visibility: ScrollbarVisibility = this.visibility,
+        touchTargetThickness: Dp = this.touchTargetThickness,
+        trackPadding: Dp = this.trackPadding,
+        edgePadding: Dp = this.edgePadding,
+        capsuleThickness: Dp = this.capsuleThickness,
+        capsuleExtraLength: Dp = this.capsuleExtraLength,
+        hideDelay: Duration = this.hideDelay,
+        fadeInDuration: Duration = this.fadeInDuration,
+        fadeOutDuration: Duration = this.fadeOutDuration,
+        thumbColor: Color = this.thumbColor,
+        pressedThumbColor: Color = this.pressedThumbColor,
+        capsuleColor: Color = this.capsuleColor,
+        trackAppearance: TrackAppearance = this.trackAppearance,
+    ): ScrollbarStyle = ScrollbarStyle(
+        thumbThickness = thumbThickness,
+        pressedThumbThickness = pressedThumbThickness,
+        thumbSizing = thumbSizing,
+        thumbAppearance = thumbAppearance,
+        visibility = visibility,
+        touchTargetThickness = touchTargetThickness,
+        trackPadding = trackPadding,
+        edgePadding = edgePadding,
+        capsuleThickness = capsuleThickness,
+        capsuleExtraLength = capsuleExtraLength,
+        hideDelay = hideDelay,
+        fadeInDuration = fadeInDuration,
+        fadeOutDuration = fadeOutDuration,
+        thumbColor = thumbColor,
+        pressedThumbColor = pressedThumbColor,
+        capsuleColor = capsuleColor,
+        trackAppearance = trackAppearance,
+    )
+
+    // What equals and hashCode compare.
+    private fun comparedValues() = listOf(
+        thumbThickness,
+        pressedThumbThickness,
+        thumbSizing,
+        thumbAppearance,
+        visibility,
+        touchTargetThickness,
+        trackPadding,
+        edgePadding,
+        capsuleThickness,
+        capsuleExtraLength,
+        hideDelay,
+        fadeInDuration,
+        fadeOutDuration,
+        thumbColor,
+        pressedThumbColor,
+        capsuleColor,
+        trackAppearance,
+    )
+
+    override fun equals(other: Any?): Boolean =
+        this === other || other is ScrollbarStyle && comparedValues() == other.comparedValues()
+
+    override fun hashCode(): Int = comparedValues().hashCode()
+}
 
 /** Where the library is running. Each target sets it in androidMain, iosMain or desktopMain. */
 internal enum class Platform { Android, Ios, Desktop }
@@ -1895,7 +2036,7 @@ internal class ScrollbarConfig(
         val content = contentPadding?.let { padding ->
             (if (isVertical) padding.calculateTopPadding()
             else padding.calculateLeftPadding(layoutDirection)
-            ).toPx()
+                    ).toPx()
         } ?: listPadding.start
         val covered = if (isVertical) insets.top else insets.left
         max(content, covered) + thumbEndPadding.toPx()
@@ -1906,14 +2047,14 @@ internal class ScrollbarConfig(
         val content = contentPadding?.let { padding ->
             (if (isVertical) padding.calculateBottomPadding()
             else padding.calculateRightPadding(layoutDirection)
-            ).toPx()
+                    ).toPx()
         } ?: listPadding.end
         val covered = if (isVertical) insets.bottom else insets.right
         max(content, covered) + thumbEndPadding.toPx()
     }
 
     /**
-     * Moves the bar off the window insets that cover the list at its edge. By default those are a
+     * Moves the bar off the window insets that cover the list at its edge. By default, those are a
      * system bar or a cutout (a navigation bar at the side in landscape, for example), and for a
      * horizontal bar also the top or bottom system gesture zone, so grabbing it can't trigger
      * Android's home swipe. At a side edge the edge guard handles the back gesture instead.
