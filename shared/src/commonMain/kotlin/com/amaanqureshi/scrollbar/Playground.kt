@@ -76,6 +76,17 @@ private enum class Demo(val title: String) {
 
 private val itemCountOptions = listOf(5, 50, 10_000)
 
+/**
+ * Options that only change what's passed to `Modifier.scrollbar`, toggled from the last chip row.
+ *
+ * - [passPadding]: on, the list's content padding is also passed to the scrollbar; off (the
+ *   default), the scrollbar reads it from the list. Toggling it should change nothing, with or
+ *   without "Padding", "Insets", "Reverse" and "RTL". Lists and grids only.
+ */
+private data class ScrollbarOptions(
+    val passPadding: Boolean = false,
+)
+
 /** Deterministic pseudo-random size, so the demo looks the same on every run. */
 private fun variableSize(index: Int, base: Int, spread: Int): Int = base + (index * 37 % spread)
 
@@ -112,6 +123,7 @@ internal fun PlaygroundScreen(onBack: () -> Unit) {
     var insetPadding by rememberSaveable { mutableStateOf(false) }
     // Long-press the thumb and drag it across to move the bar. A real app would persist this.
     var edge by rememberSaveable { mutableStateOf(ScrollbarEdge.End) }
+    var options by remember { mutableStateOf(ScrollbarOptions()) }
     val onEdgeChange: (ScrollbarEdge) -> Unit = { edge = it }
 
     val style = brandScrollbarStyle(
@@ -144,6 +156,7 @@ internal fun PlaygroundScreen(onBack: () -> Unit) {
                 shortContainer = shortContainer, onShortContainer = { shortContainer = it },
                 edgeToEdge = edgeToEdge, onEdgeToEdge = { edgeToEdge = it },
                 insetPadding = insetPadding, onInsetPadding = { insetPadding = it },
+                options = options, onOptions = { options = it },
             )
             Spacer(Modifier.height(8.dp))
 
@@ -155,9 +168,9 @@ internal fun PlaygroundScreen(onBack: () -> Unit) {
 
                 val insets = insetPadding && edgeToEdge
                 when (demo) {
-                    Demo.Column -> ColumnDemo(itemCount, reverseLayout, withPadding, insets, style, label, edge, onEdgeChange, demoModifier)
-                    Demo.Grid -> GridDemo(itemCount, reverseLayout, withPadding, insets, style, label, edge, onEdgeChange, demoModifier)
-                    Demo.Row -> RowDemo(itemCount, reverseLayout, withPadding, insets, style, label, edge, onEdgeChange, demoModifier)
+                    Demo.Column -> ColumnDemo(itemCount, reverseLayout, withPadding, insets, options, style, label, edge, onEdgeChange, demoModifier)
+                    Demo.Grid -> GridDemo(itemCount, reverseLayout, withPadding, insets, options, style, label, edge, onEdgeChange, demoModifier)
+                    Demo.Row -> RowDemo(itemCount, reverseLayout, withPadding, insets, options, style, label, edge, onEdgeChange, demoModifier)
                     Demo.Feed -> FeedDemo(reverseLayout, style, labelStyle, edge, onEdgeChange, demoModifier)
                     Demo.InsertAtTop -> InsertAtTopDemo(style, labelStyle, edge, onEdgeChange, demoModifier)
                     Demo.TwoLists -> TwoListsDemo(style, edge, onEdgeChange, demoModifier)
@@ -181,6 +194,7 @@ private fun Controls(
     shortContainer: Boolean, onShortContainer: (Boolean) -> Unit,
     edgeToEdge: Boolean, onEdgeToEdge: (Boolean) -> Unit,
     insetPadding: Boolean, onInsetPadding: (Boolean) -> Unit,
+    options: ScrollbarOptions, onOptions: (ScrollbarOptions) -> Unit,
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
         ChipRow {
@@ -203,6 +217,13 @@ private fun Controls(
             Chip(selected = shortContainer, text = "Short", onClick = { onShortContainer(!shortContainer) })
             Chip(selected = edgeToEdge, text = "Edge-to-edge", onClick = { onEdgeToEdge(!edgeToEdge) })
             Chip(selected = insetPadding, text = "Insets", onClick = { onInsetPadding(!insetPadding) })
+        }
+        ChipRow {
+            Chip(
+                selected = options.passPadding,
+                text = "Pass padding",
+                onClick = { onOptions(options.copy(passPadding = !options.passPadding)) },
+            )
         }
     }
 }
@@ -272,6 +293,7 @@ private fun ColumnDemo(
     reverseLayout: Boolean,
     withPadding: Boolean,
     insets: Boolean,
+    options: ScrollbarOptions,
     style: ScrollbarStyle,
     label: ScrollbarLabel?,
     edge: ScrollbarEdge,
@@ -285,7 +307,8 @@ private fun ColumnDemo(
         reverseLayout = reverseLayout,
         contentPadding = padding,
         modifier = modifier.scrollbar(
-            listState, edge = edge, contentPadding = padding, style = style, label = label,
+            listState, edge = edge, contentPadding = padding.takeIf { options.passPadding },
+            style = style, label = label,
             onEdgeChange = onEdgeChange,
         ),
     ) {
@@ -304,6 +327,7 @@ private fun GridDemo(
     reverseLayout: Boolean,
     withPadding: Boolean,
     insets: Boolean,
+    options: ScrollbarOptions,
     style: ScrollbarStyle,
     label: ScrollbarLabel?,
     edge: ScrollbarEdge,
@@ -318,7 +342,8 @@ private fun GridDemo(
         reverseLayout = reverseLayout,
         contentPadding = padding,
         modifier = modifier.scrollbar(
-            gridState, edge = edge, contentPadding = padding, style = style, label = label,
+            gridState, edge = edge, contentPadding = padding.takeIf { options.passPadding },
+            style = style, label = label,
             onEdgeChange = onEdgeChange,
         ),
     ) {
@@ -344,6 +369,7 @@ private fun RowDemo(
     reverseLayout: Boolean,
     withPadding: Boolean,
     insets: Boolean,
+    options: ScrollbarOptions,
     style: ScrollbarStyle,
     label: ScrollbarLabel?,
     edge: ScrollbarEdge,
@@ -357,7 +383,8 @@ private fun RowDemo(
         reverseLayout = reverseLayout,
         contentPadding = padding,
         modifier = modifier.scrollbar(
-            listState, edge = edge, contentPadding = padding, style = style, label = label,
+            listState, edge = edge, contentPadding = padding.takeIf { options.passPadding },
+            style = style, label = label,
             onEdgeChange = onEdgeChange,
         ),
     ) {

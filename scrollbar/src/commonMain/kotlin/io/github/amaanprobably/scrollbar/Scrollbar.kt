@@ -124,7 +124,7 @@ public sealed interface ThumbSizing {
     /**
      * Picks for the scrollable: a fixed 40dp thumb for lazy lists and grids on touch screens, and
      * a [Proportional] one for scrollable Columns and Rows, whose exact size is known, like
-     * Android's own ScrollView. On desktop it's proportional everywhere, with a 24dp minimum. The
+     * Android's own ScrollView. On desktop, it's proportional everywhere, with a 24dp minimum. The
      * default on touch screens, so a style of your own gets it too unless it sets `thumbSizing`.
      */
     public data object Automatic : ThumbSizing
@@ -626,11 +626,11 @@ internal val DefaultScrollbarStyle: ScrollbarStyle = ScrollbarDefaults.style()
  * maps the thumb to an item using the average item size. With uniform items it's exact, with
  * variable sizes the list can land slightly off the thumb.
  *
- * @param contentPadding Pass the same padding the list uses (including system insets) so the
- * track stays inside it. Only the padding along the scroll axis is applied; use
- * [ScrollbarStyle.edgePadding] to move the bar away from the cross-axis edge. The bar keeps clear
- * of system bars and display cutouts on its own, on every side, even when the list draws behind
- * them.
+ * @param contentPadding The padding the track stays inside. Leave it `null`, the default, to use
+ * the list's own `contentPadding`. Pass a value to use that instead. Only the padding along the
+ * scroll axis is applied; use [ScrollbarStyle.edgePadding] to move the bar away from the
+ * cross-axis edge. The bar keeps clear of system bars and display cutouts on its own, on every
+ * side, even when the list draws behind them.
  * @param hasMore Set to `true` for feeds that load more items as you scroll. While it is `true`
  * the thumb stops short of the very end, because the list is not really finished. When it
  * becomes `false` the thumb glides to the end. Leave it `false` for lists with a known size.
@@ -648,7 +648,7 @@ internal val DefaultScrollbarStyle: ScrollbarStyle = ScrollbarDefaults.style()
 public fun Modifier.scrollbar(
     listState: LazyListState,
     edge: ScrollbarEdge = ScrollbarEdge.End,
-    contentPadding: PaddingValues = PaddingValues(0.dp),
+    contentPadding: PaddingValues? = null,
     minItemsToShow: Int = 10,
     hasMore: Boolean = false,
     style: ScrollbarStyle = DefaultScrollbarStyle,
@@ -676,7 +676,7 @@ public fun Modifier.scrollbar(
 public fun Modifier.scrollbar(
     gridState: LazyGridState,
     edge: ScrollbarEdge = ScrollbarEdge.End,
-    contentPadding: PaddingValues = PaddingValues(0.dp),
+    contentPadding: PaddingValues? = null,
     minItemsToShow: Int = 10,
     hasMore: Boolean = false,
     style: ScrollbarStyle = DefaultScrollbarStyle,
@@ -721,6 +721,9 @@ public fun Modifier.scrollbar(
  * @param orientation [Orientation.Vertical] for `verticalScroll`, [Orientation.Horizontal] for
  * `horizontalScroll`.
  * @param reverseScrolling The same `reverseScrolling` passed to the scroll modifier.
+ * @param contentPadding The padding the track stays inside, along the scroll axis. A scroll state
+ * has no content padding of its own to read, so pass it here when the track should stay clear of
+ * something.
  */
 @Composable
 public fun Modifier.scrollbar(
@@ -764,11 +767,22 @@ internal interface ScrollbarTarget {
 
     /** True when the content's size is exact (a scroll state), not estimated (lazy layouts). */
     val hasExactContentSize: Boolean get() = false
+
+    /**
+     * The scrollable's own content padding before its first item and after its last, in pixels and
+     * in list order. Zero for a scroll state, which has none.
+     */
+    val beforeContentPadding: Int get() = 0
+    val afterContentPadding: Int get() = 0
 }
 
 internal class ListScrollbarTarget(override val state: LazyListState) : ScrollbarTarget {
     override val isVertical: Boolean
         get() = state.layoutInfo.orientation == Orientation.Vertical
+    override val beforeContentPadding: Int
+        get() = state.layoutInfo.beforeContentPadding
+    override val afterContentPadding: Int
+        get() = state.layoutInfo.afterContentPadding
     override val isReversed: Boolean
         get() = state.layoutInfo.reverseLayout
     override val totalItemsCount: Int
@@ -787,6 +801,10 @@ internal class ListScrollbarTarget(override val state: LazyListState) : Scrollba
 private class GridScrollbarTarget(override val state: LazyGridState) : ScrollbarTarget {
     override val isVertical: Boolean
         get() = state.layoutInfo.orientation == Orientation.Vertical
+    override val beforeContentPadding: Int
+        get() = state.layoutInfo.beforeContentPadding
+    override val afterContentPadding: Int
+        get() = state.layoutInfo.afterContentPadding
     override val isReversed: Boolean
         get() = state.layoutInfo.reverseLayout
     override val totalItemsCount: Int
@@ -1251,6 +1269,15 @@ internal class SystemBarOverlap {
 }
 
 /**
+ * The list's own content padding along the scroll axis, in pixels: [start] at the top (or left),
+ * [end] at the bottom (or right). Used when no content padding is passed. Updated on every draw.
+ */
+internal class ListContentPadding {
+    var start = 0f
+    var end = 0f
+}
+
+/**
  * Overlap of a list starting at [listStart] (from the window's left or top) with an inset
  * [insetLength] deep along that window edge. Works the same along either axis. Never more than
  * the inset: a list that runs past the window's edge (a pager page sliding in, a list partly
@@ -1375,6 +1402,9 @@ private class ScrollbarController(
 
     /** Overlap with the system bars and display cutouts on each side. Worked out on every draw. */
     val systemBars = SystemBarOverlap()
+
+    /** The list's own content padding along the scroll axis. Read on every draw. */
+    val listPadding = ListContentPadding()
 
     // The area currently protected from system edge gestures, in list coordinates (NaN = none).
     private var guardedMainStart = Float.NaN
@@ -1781,7 +1811,8 @@ private class LabelLayoutCache {
 /** Everything the draw and pointer code read from the call site, bundled for one-shot updates. */
 internal class ScrollbarConfig(
     val style: ScrollbarStyle,
-    val contentPadding: PaddingValues,
+    /** The padding passed to the modifier, or null to use [listPadding]. */
+    val contentPadding: PaddingValues?,
     val minItemsToShow: Int,
     val edge: ScrollbarEdge,
     val layoutDirection: LayoutDirection,
@@ -1790,6 +1821,7 @@ internal class ScrollbarConfig(
     val onEdgeChange: ((ScrollbarEdge) -> Unit)?,
     val gestureZones: GestureZoneOverlap = GestureZoneOverlap(),
     val systemBars: SystemBarOverlap = SystemBarOverlap(),
+    val listPadding: ListContentPadding = ListContentPadding(),
     /** The style's sizing with [ThumbSizing.Automatic] resolved for this scrollable. */
     val thumbSizing: ThumbSizing = style.thumbSizing.resolvedFor(hasExactContentSize = false),
 ) {
@@ -1828,12 +1860,14 @@ internal class ScrollbarConfig(
      * Where the track starts, in pixels: past the content padding and past whatever covers the
      * list at that end (the top system gesture zone, a system bar, a cutout). The larger is used,
      * not the sum, so passing the system insets as content padding doesn't push the track in twice.
+     * The content padding is the one passed to the modifier, or the list's own without one.
      */
     fun mainAxisStartPaddingPx(density: Density, isVertical: Boolean): Float = with(density) {
-        val content = (
-                if (isVertical) contentPadding.calculateTopPadding()
-                else contentPadding.calculateLeftPadding(layoutDirection)
-                ).toPx()
+        val content = contentPadding?.let { padding ->
+            (if (isVertical) padding.calculateTopPadding()
+            else padding.calculateLeftPadding(layoutDirection)
+            ).toPx()
+        } ?: listPadding.start
         val covered = when {
             isVertical -> max(gestureZones.top, systemBars.top)
             else -> systemBars.left
@@ -1843,10 +1877,11 @@ internal class ScrollbarConfig(
 
     /** Where the track ends: the same rule at the bottom (or right). */
     fun mainAxisEndPaddingPx(density: Density, isVertical: Boolean): Float = with(density) {
-        val content = (
-                if (isVertical) contentPadding.calculateBottomPadding()
-                else contentPadding.calculateRightPadding(layoutDirection)
-                ).toPx()
+        val content = contentPadding?.let { padding ->
+            (if (isVertical) padding.calculateBottomPadding()
+            else padding.calculateRightPadding(layoutDirection)
+            ).toPx()
+        } ?: listPadding.end
         val covered = when {
             isVertical -> max(gestureZones.bottom, systemBars.bottom)
             else -> systemBars.right
@@ -2038,7 +2073,7 @@ internal fun centeredProgress(
 private fun Modifier.scrollbarFor(
     target: ScrollbarTarget,
     edge: ScrollbarEdge,
-    contentPadding: PaddingValues,
+    contentPadding: PaddingValues?,
     minItemsToShow: Int,
     hasMore: Boolean,
     style: ScrollbarStyle,
@@ -2059,6 +2094,7 @@ private fun Modifier.scrollbarFor(
         style, contentPadding, minItemsToShow, edge, layoutDirection, label, hasMore, onEdgeChange,
         gestureZones = controller.gestureZones,
         systemBars = controller.systemBars,
+        listPadding = controller.listPadding,
         thumbSizing = style.thumbSizing.resolvedFor(target.hasExactContentSize),
     )
     val latestConfig by rememberUpdatedState(config)
@@ -2566,6 +2602,17 @@ private fun Modifier.scrollbarFor(
         )
     }
 
+    // The list's own content padding, in screen order: list order flips with reverseLayout and
+    // in right-to-left rows. Read on every draw, so a padding that changes (insets arriving) is
+    // picked up.
+    fun refreshListPadding() {
+        val before = target.beforeContentPadding.toFloat()
+        val after = target.afterContentPadding.toFloat()
+        val mirrored = config.isMirrored(target)
+        controller.listPadding.start = if (mirrored) after else before
+        controller.listPadding.end = if (mirrored) before else after
+    }
+
     return this
         .then(accessibilityModifier)
         .then(positionModifier)
@@ -2575,6 +2622,7 @@ private fun Modifier.scrollbarFor(
             drawContent()
             // First, before anything can return early, so the draw always observes these.
             refreshInsetOverlaps()
+            refreshListPadding()
 
             val isVertical = target.isVertical
             val isMirrored = config.isMirrored(target)

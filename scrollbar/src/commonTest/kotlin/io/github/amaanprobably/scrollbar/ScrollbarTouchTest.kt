@@ -2,6 +2,7 @@ package io.github.amaanprobably.scrollbar
 
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -84,9 +85,11 @@ private fun TouchList(
     probe: TouchProbe,
     ids: List<Int> = tenThousandIds,
     style: ScrollbarStyle = touchTestStyle,
+    contentPadding: PaddingValues = PaddingValues(0.dp),
 ) {
     LazyColumn(
         state = state,
+        contentPadding = contentPadding,
         modifier = Modifier
             // Clear of system bars and gesture zones, so the track geometry is the same on a
             // desktop window and an edge-to-edge phone.
@@ -491,5 +494,33 @@ class ScrollbarTouchTest {
         waitForIdle()
         assertTrue(probe.labelRequests > 0, "the drag should have grabbed the thumb")
         assertFalse(state.canScrollForward, "the drag should still reach the end")
+    }
+
+    @Test
+    fun theTrackStaysInsideTheListsOwnPaddingWithoutPassingIt() = runComposeUiTest {
+        // The list pads its items 100 dp from the top and nothing is passed to the scrollbar, so
+        // the thumb rests 100 dp lower than usual: centered 128 dp down instead of 28 dp.
+        val probe = TouchProbe()
+        setContent {
+            TouchList(rememberLazyListState(), probe, contentPadding = PaddingValues(top = 100.dp))
+        }
+        val list = onNodeWithTag(TOUCH_TAG)
+        list.performTouchInput {
+            val usualSpot = thumbAtTop()
+            down(usualSpot)
+            moveTo(usualSpot + Offset(0f, viewConfiguration.touchSlop + 1f))
+            up()
+        }
+        waitForIdle()
+        assertEquals(0, probe.labelRequests, "the thumb isn't at the top of the padding any more")
+
+        list.performTouchInput {
+            val paddedSpot = thumbAtTop() + Offset(0f, 100.dp.toPx())
+            down(paddedSpot)
+            moveTo(paddedSpot + Offset(0f, viewConfiguration.touchSlop + 1f))
+            up()
+        }
+        waitForIdle()
+        assertTrue(probe.labelRequests > 0, "the thumb rests below the list's own top padding")
     }
 }

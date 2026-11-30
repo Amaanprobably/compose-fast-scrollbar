@@ -30,7 +30,9 @@ private fun config(
     edge: ScrollbarEdge = ScrollbarEdge.End,
     layoutDirection: LayoutDirection = LayoutDirection.Ltr,
     style: ScrollbarStyle = testStyle,
-    contentPadding: PaddingValues = PaddingValues(0.dp),
+    contentPadding: PaddingValues? = PaddingValues(0.dp),
+    listStart: Float = 0f,
+    listEnd: Float = 0f,
     zoneTop: Float = 0f,
     zoneBottom: Float = 0f,
     barLeft: Float = 0f,
@@ -55,6 +57,10 @@ private fun config(
         top = barTop
         right = barRight
         bottom = barBottom
+    },
+    listPadding = ListContentPadding().apply {
+        start = listStart
+        end = listEnd
     },
 )
 
@@ -329,6 +335,32 @@ class SystemBarPaddingTest {
     @Test
     fun insetsPassedAsPaddingAreNotCountedTwice() {
         val config = config(style = bar, contentPadding = PaddingValues(bottom = 96.dp), barBottom = 96f)
+        assertEquals(96f + 8f, config.mainAxisEndPaddingPx(testDensity, isVertical = true))
+    }
+}
+
+class ListContentPaddingTest {
+    private val bar = ScrollbarDefaults.style(thumbAppearance = ThumbAppearance.Bar, trackPadding = 8.dp)
+
+    @Test
+    fun withoutAPassedPaddingTheListsOwnIsUsed() {
+        val config = config(style = bar, contentPadding = null, listStart = 48f, listEnd = 30f)
+        assertEquals(48f + 8f, config.mainAxisStartPaddingPx(testDensity, isVertical = true))
+        assertEquals(30f + 8f, config.mainAxisEndPaddingPx(testDensity, isVertical = true))
+        assertEquals(48f + 8f, config.mainAxisStartPaddingPx(testDensity, isVertical = false))
+        assertEquals(30f + 8f, config.mainAxisEndPaddingPx(testDensity, isVertical = false))
+    }
+
+    @Test
+    fun aPassedPaddingWinsOverTheListsOwn() {
+        // Even a smaller one: passing a padding is how an app overrides the list's.
+        val config = config(style = bar, contentPadding = PaddingValues(top = 10.dp), listStart = 48f)
+        assertEquals(10f + 8f, config.mainAxisStartPaddingPx(testDensity, isVertical = true))
+    }
+
+    @Test
+    fun theListsOwnPaddingAndTheInsetsAreNotAddedTogether() {
+        val config = config(style = bar, contentPadding = null, listEnd = 30f, barBottom = 96f)
         assertEquals(96f + 8f, config.mainAxisEndPaddingPx(testDensity, isVertical = true))
     }
 }
