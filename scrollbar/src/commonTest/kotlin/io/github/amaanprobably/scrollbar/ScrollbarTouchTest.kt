@@ -672,4 +672,35 @@ class ScrollbarTouchTest {
         val enter = interactions[0] as HoverInteraction.Enter
         assertEquals(enter, (interactions[1] as HoverInteraction.Exit).enter)
     }
+
+    @Test
+    fun aProvidedStyleIsUsedWhenNoneIsPassed() = runComposeUiTest {
+        // A 96 dp touch strip, wider than any default's: a touch 80 dp in from the edge only
+        // grabs the thumb when this style is the one in use. No style is passed to the modifier.
+        val wideStrip = touchTestStyle.copy(touchTargetThickness = 96.dp)
+        val probe = TouchProbe()
+        setContent {
+            CompositionLocalProvider(LocalScrollbarStyle provides wideStrip) {
+                val state = rememberLazyListState()
+                LazyColumn(
+                    state = state,
+                    modifier = Modifier
+                        .size(300.dp, 600.dp)
+                        .testTag(TOUCH_TAG)
+                        .scrollbar(state, label = probe.label),
+                ) {
+                    items(tenThousandIds.size) { Box(Modifier.fillMaxWidth().height(50.dp)) }
+                }
+            }
+        }
+        waitForIdle()
+        onNodeWithTag(TOUCH_TAG).performTouchInput {
+            val start = Offset(right - 80.dp.toPx(), 28.dp.toPx())
+            down(start)
+            moveTo(start + Offset(0f, viewConfiguration.touchSlop + 1f))
+            up()
+        }
+        waitForIdle()
+        assertTrue(probe.labelRequests > 0, "the provided style's wide strip took the touch")
+    }
 }

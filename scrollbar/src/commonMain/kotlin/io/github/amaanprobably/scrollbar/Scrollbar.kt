@@ -25,6 +25,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.ProvidableCompositionLocal
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
@@ -35,6 +36,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.CornerRadius
@@ -812,6 +814,21 @@ public object ScrollbarDefaults {
 internal val DefaultScrollbarStyle: ScrollbarStyle = ScrollbarDefaults.style()
 
 /**
+ * The style every scrollbar below uses when none is passed, so an app can style all of its bars
+ * in one place:
+ *
+ * ```
+ * CompositionLocalProvider(LocalScrollbarStyle provides myScrollbarStyle) { AppContent() }
+ * ```
+ *
+ * By default it's [ScrollbarDefaults.style]. A `style` passed to `Modifier.scrollbar` still wins.
+ * On desktop, Compose has a `LocalScrollbarStyle` of its own for its `VerticalScrollbar`; import
+ * this one, from `io.github.amaanprobably.scrollbar`.
+ */
+public val LocalScrollbarStyle: ProvidableCompositionLocal<ScrollbarStyle> =
+    staticCompositionLocalOf { DefaultScrollbarStyle }
+
+/**
  * Draggable fast scroller for a [androidx.compose.foundation.lazy.LazyColumn] or
  * [androidx.compose.foundation.lazy.LazyRow].
  *
@@ -844,6 +861,8 @@ internal val DefaultScrollbarStyle: ScrollbarStyle = ScrollbarDefaults.style()
  * isn't moved twice. Pass `WindowInsets(0)` to let the bar sit behind the system UI, or add your
  * own, like `ScrollbarDefaults.windowInsets.add(WindowInsets(bottom = 80.dp))` for a bar of your
  * own drawn over the list's bottom.
+ * @param style How the bar looks. Defaults to [LocalScrollbarStyle], which is
+ * [ScrollbarDefaults.style] unless the app provides its own.
  * @param hasMore Set to `true` for feeds that load more items as you scroll. While it is `true`
  * the thumb stops short of the very end, because the list is not really finished. When it
  * becomes `false` the thumb glides to the end. Leave it `false` for lists with a known size.
@@ -872,7 +891,7 @@ public fun Modifier.scrollbar(
     windowInsets: WindowInsets = ScrollbarDefaults.windowInsets,
     minItemsToShow: Int = 10,
     hasMore: Boolean = false,
-    style: ScrollbarStyle = DefaultScrollbarStyle,
+    style: ScrollbarStyle = LocalScrollbarStyle.current,
     label: ScrollbarLabel? = null,
     scrollToStartLabel: String? = null,
     scrollToEndLabel: String? = null,
@@ -903,7 +922,7 @@ public fun Modifier.scrollbar(
     windowInsets: WindowInsets = ScrollbarDefaults.windowInsets,
     minItemsToShow: Int = 10,
     hasMore: Boolean = false,
-    style: ScrollbarStyle = DefaultScrollbarStyle,
+    style: ScrollbarStyle = LocalScrollbarStyle.current,
     label: ScrollbarLabel? = null,
     scrollToStartLabel: String? = null,
     scrollToEndLabel: String? = null,
@@ -959,7 +978,7 @@ public fun Modifier.scrollbar(
     enabled: Boolean = true,
     contentPadding: PaddingValues = PaddingValues(0.dp),
     windowInsets: WindowInsets = ScrollbarDefaults.windowInsets,
-    style: ScrollbarStyle = DefaultScrollbarStyle,
+    style: ScrollbarStyle = LocalScrollbarStyle.current,
     label: ScrollbarLabel? = null,
     scrollToStartLabel: String? = null,
     scrollToEndLabel: String? = null,

@@ -78,7 +78,7 @@ internal fun ContactsScreen(onBack: () -> Unit) {
             contentPadding = padding,
             modifier = Modifier
                 .fillMaxSize()
-                .scrollbar(listState, contentPadding = padding, style = brandScrollbarStyle(), label = label),
+                .scrollbar(listState, contentPadding = padding, label = label), // brand style via LocalScrollbarStyle
         ) {
             items(rows.size, key = { rows[it].key }, contentType = { rows[it] is ContactRow.Header }) { index ->
                 when (val row = rows[index]) {
@@ -545,7 +545,7 @@ internal fun ShelfScreen(onBack: () -> Unit) {
                 .fillMaxWidth()
                 .weight(1f)
                 .padding(bottom = navigationBarBottom())
-                .scrollbar(listState, contentPadding = padding, style = brandScrollbarStyle(), label = label),
+                .scrollbar(listState, contentPadding = padding, label = label), // brand style via LocalScrollbarStyle
         ) {
             items(albums.size, key = { it }) { index -> AlbumCard(albums[index]) }
         }
