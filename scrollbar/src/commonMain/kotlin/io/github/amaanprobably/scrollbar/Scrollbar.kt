@@ -474,6 +474,17 @@ internal val PlatformDefaults: StyleDefaults
 
 public object ScrollbarDefaults {
     /**
+     * What the bar keeps clear of by default: the system bars, display cutouts and the system
+     * gesture zones (where the system's gestures always win, like Android's home swipe). Under
+     * them the system gets the touches, so a thumb there couldn't be grabbed. They only move the
+     * bar when the list draws behind them.
+     */
+    public val windowInsets: WindowInsets
+        @Composable get() = WindowInsets.systemBars
+            .union(WindowInsets.displayCutout)
+            .union(WindowInsets.mandatorySystemGestures)
+
+    /**
      * The default style. It follows the platform: a finger-sized capsule
      * ([ThumbAppearance.Capsule]) on Android, a thin [ThumbAppearance.Bar] that widens when
      * grabbed on iOS, and a mouse-sized bar on desktop. Use [compactStyle] for the desktop look
@@ -629,8 +640,14 @@ internal val DefaultScrollbarStyle: ScrollbarStyle = ScrollbarDefaults.style()
  * @param contentPadding The padding the track stays inside. Leave it `null`, the default, to use
  * the list's own `contentPadding`. Pass a value to use that instead. Only the padding along the
  * scroll axis is applied; use [ScrollbarStyle.edgePadding] to move the bar away from the
- * cross-axis edge. The bar keeps clear of system bars and display cutouts on its own, on every
- * side, even when the list draws behind them.
+ * cross-axis edge.
+ * @param windowInsets What the bar keeps clear of when the list draws behind it. By default
+ * [ScrollbarDefaults.windowInsets]: the system bars, display cutouts and system gesture zones, on
+ * every side, because under them the system gets the touches and the thumb can't be grabbed. Only
+ * the part of them the list actually sits under counts, so a list already padded clear of them
+ * isn't moved twice. Pass `WindowInsets(0)` to let the bar sit behind the system UI, or add your
+ * own, like `ScrollbarDefaults.windowInsets.add(WindowInsets(bottom = 80.dp))` for a bar of your
+ * own drawn over the list's bottom.
  * @param hasMore Set to `true` for feeds that load more items as you scroll. While it is `true`
  * the thumb stops short of the very end, because the list is not really finished. When it
  * becomes `false` the thumb glides to the end. Leave it `false` for lists with a known size.
@@ -649,6 +666,7 @@ public fun Modifier.scrollbar(
     listState: LazyListState,
     edge: ScrollbarEdge = ScrollbarEdge.End,
     contentPadding: PaddingValues? = null,
+    windowInsets: WindowInsets = ScrollbarDefaults.windowInsets,
     minItemsToShow: Int = 10,
     hasMore: Boolean = false,
     style: ScrollbarStyle = DefaultScrollbarStyle,
@@ -659,7 +677,7 @@ public fun Modifier.scrollbar(
 ): Modifier {
     val target = remember(listState) { ListScrollbarTarget(listState) }
     return scrollbarFor(
-        target, edge, contentPadding, minItemsToShow, hasMore, style, label,
+        target, edge, contentPadding, windowInsets, minItemsToShow, hasMore, style, label,
         scrollToStartLabel, scrollToEndLabel, onEdgeChange,
     )
 }
@@ -677,6 +695,7 @@ public fun Modifier.scrollbar(
     gridState: LazyGridState,
     edge: ScrollbarEdge = ScrollbarEdge.End,
     contentPadding: PaddingValues? = null,
+    windowInsets: WindowInsets = ScrollbarDefaults.windowInsets,
     minItemsToShow: Int = 10,
     hasMore: Boolean = false,
     style: ScrollbarStyle = DefaultScrollbarStyle,
@@ -687,7 +706,7 @@ public fun Modifier.scrollbar(
 ): Modifier {
     val target = remember(gridState) { GridScrollbarTarget(gridState) }
     return scrollbarFor(
-        target, edge, contentPadding, minItemsToShow, hasMore, style, label,
+        target, edge, contentPadding, windowInsets, minItemsToShow, hasMore, style, label,
         scrollToStartLabel, scrollToEndLabel, onEdgeChange,
     )
 }
@@ -732,6 +751,7 @@ public fun Modifier.scrollbar(
     reverseScrolling: Boolean = false,
     edge: ScrollbarEdge = ScrollbarEdge.End,
     contentPadding: PaddingValues = PaddingValues(0.dp),
+    windowInsets: WindowInsets = ScrollbarDefaults.windowInsets,
     style: ScrollbarStyle = DefaultScrollbarStyle,
     label: ScrollbarLabel? = null,
     scrollToStartLabel: String? = null,
@@ -742,7 +762,7 @@ public fun Modifier.scrollbar(
         ScrollStateScrollbarTarget(scrollState, orientation == Orientation.Vertical, reverseScrolling)
     }
     return scrollbarFor(
-        target, edge, contentPadding, minItemsToShow = 0, hasMore = false, style, label,
+        target, edge, contentPadding, windowInsets, minItemsToShow = 0, hasMore = false, style, label,
         scrollToStartLabel, scrollToEndLabel, onEdgeChange,
     )
 }
@@ -1248,20 +1268,12 @@ internal fun guardSpanEnd(thumbEnd: Float, slack: Float, containerLength: Float)
     (thumbEnd + slack).coerceAtMost(containerLength)
 
 /**
- * How much of the list overlaps the screen's top and bottom system gesture zones (where the
- * system's gestures always win, like Android's home swipe), in pixels. Updated on every draw.
+ * How much of the list the scrollbar's `windowInsets` cover on each side, in pixels. By default
+ * those are the system bars, display cutouts and the system gesture zones: the status bar, a
+ * navigation bar (at the side in landscape), a notch, Android's home swipe. Only more than zero
+ * when the list draws behind them. Updated on every draw.
  */
-internal class GestureZoneOverlap {
-    var top = 0f
-    var bottom = 0f
-}
-
-/**
- * How much of the list overlaps the system bars and display cutouts on each side, in pixels: the
- * status bar, a navigation bar (at the side in landscape), a notch. Only more than zero when the
- * list draws behind them. Updated on every draw.
- */
-internal class SystemBarOverlap {
+internal class InsetOverlap {
     var left = 0f
     var top = 0f
     var right = 0f
@@ -1397,11 +1409,8 @@ private class ScrollbarController(
      */
     var boundsInWindow by mutableStateOf(Rect.Zero)
 
-    /** Overlap with the top and bottom system gesture zones. Worked out on every draw. */
-    val gestureZones = GestureZoneOverlap()
-
-    /** Overlap with the system bars and display cutouts on each side. Worked out on every draw. */
-    val systemBars = SystemBarOverlap()
+    /** Overlap with the scrollbar's `windowInsets` on each side. Worked out on every draw. */
+    val insets = InsetOverlap()
 
     /** The list's own content padding along the scroll axis. Read on every draw. */
     val listPadding = ListContentPadding()
@@ -1819,8 +1828,7 @@ internal class ScrollbarConfig(
     val label: ScrollbarLabel?,
     val hasMore: Boolean,
     val onEdgeChange: ((ScrollbarEdge) -> Unit)?,
-    val gestureZones: GestureZoneOverlap = GestureZoneOverlap(),
-    val systemBars: SystemBarOverlap = SystemBarOverlap(),
+    val insets: InsetOverlap = InsetOverlap(),
     val listPadding: ListContentPadding = ListContentPadding(),
     /** The style's sizing with [ThumbSizing.Automatic] resolved for this scrollable. */
     val thumbSizing: ThumbSizing = style.thumbSizing.resolvedFor(hasExactContentSize = false),
@@ -1857,9 +1865,10 @@ internal class ScrollbarConfig(
         }
 
     /**
-     * Where the track starts, in pixels: past the content padding and past whatever covers the
-     * list at that end (the top system gesture zone, a system bar, a cutout). The larger is used,
-     * not the sum, so passing the system insets as content padding doesn't push the track in twice.
+     * Where the track starts, in pixels: past the content padding and past the window insets that
+     * cover the list at that end (by default a system bar, a cutout, or the top system gesture
+     * zone). The larger is used, not the sum, so passing the system insets as content padding
+     * doesn't push the track in twice.
      * The content padding is the one passed to the modifier, or the list's own without one.
      */
     fun mainAxisStartPaddingPx(density: Density, isVertical: Boolean): Float = with(density) {
@@ -1868,10 +1877,7 @@ internal class ScrollbarConfig(
             else padding.calculateLeftPadding(layoutDirection)
             ).toPx()
         } ?: listPadding.start
-        val covered = when {
-            isVertical -> max(gestureZones.top, systemBars.top)
-            else -> systemBars.left
-        }
+        val covered = if (isVertical) insets.top else insets.left
         max(content, covered) + thumbEndPadding.toPx()
     }
 
@@ -1882,26 +1888,23 @@ internal class ScrollbarConfig(
             else padding.calculateRightPadding(layoutDirection)
             ).toPx()
         } ?: listPadding.end
-        val covered = when {
-            isVertical -> max(gestureZones.bottom, systemBars.bottom)
-            else -> systemBars.right
-        }
+        val covered = if (isVertical) insets.bottom else insets.right
         max(content, covered) + thumbEndPadding.toPx()
     }
 
     /**
-     * Moves the bar off whatever covers the list at its edge: a system bar or a cutout (a
-     * navigation bar at the side in landscape, for example), and for a horizontal bar also the top
-     * or bottom system gesture zone, so grabbing it can't trigger Android's home swipe. At a side
-     * edge the edge guard handles the back gesture instead.
+     * Moves the bar off the window insets that cover the list at its edge. By default those are a
+     * system bar or a cutout (a navigation bar at the side in landscape, for example), and for a
+     * horizontal bar also the top or bottom system gesture zone, so grabbing it can't trigger
+     * Android's home swipe. At a side edge the edge guard handles the back gesture instead.
      */
     fun crossZoneInsetPx(isVertical: Boolean): Float {
         val atOrigin = isCrossAxisAtOrigin(isVertical)
         return when {
-            isVertical && atOrigin -> systemBars.left
-            isVertical -> systemBars.right
-            atOrigin -> max(gestureZones.top, systemBars.top)
-            else -> max(gestureZones.bottom, systemBars.bottom)
+            isVertical && atOrigin -> insets.left
+            isVertical -> insets.right
+            atOrigin -> insets.top
+            else -> insets.bottom
         }
     }
 }
@@ -2074,6 +2077,7 @@ private fun Modifier.scrollbarFor(
     target: ScrollbarTarget,
     edge: ScrollbarEdge,
     contentPadding: PaddingValues?,
+    windowInsets: WindowInsets,
     minItemsToShow: Int,
     hasMore: Boolean,
     style: ScrollbarStyle,
@@ -2092,8 +2096,7 @@ private fun Modifier.scrollbarFor(
 
     val config = ScrollbarConfig(
         style, contentPadding, minItemsToShow, edge, layoutDirection, label, hasMore, onEdgeChange,
-        gestureZones = controller.gestureZones,
-        systemBars = controller.systemBars,
+        insets = controller.insets,
         listPadding = controller.listPadding,
         thumbSizing = style.thumbSizing.resolvedFor(target.hasExactContentSize),
     )
@@ -2101,11 +2104,6 @@ private fun Modifier.scrollbarFor(
 
     // Android: keeps the back gesture off the visible thumb. A no-op elsewhere.
     val edgeGuard = rememberEdgeGestureGuard()
-    // Where the system's gestures always win (Android's home swipe, for example).
-    val gestureInsets = WindowInsets.mandatorySystemGestures
-    // What covers the screen's edges: status and navigation bars, cutouts. Zero unless the list
-    // draws behind them.
-    val systemBarInsets = WindowInsets.systemBars.union(WindowInsets.displayCutout)
     val density = LocalDensity.current
     val windowInfo = LocalWindowInfo.current
 
@@ -2559,46 +2557,35 @@ private fun Modifier.scrollbarFor(
         controller.boundsInWindow = Rect(coordinates.positionInWindow(), coordinates.size.toSize())
     }
 
-    // How much of the list the gesture zones, system bars and cutouts cover, to keep the bar out
-    // of them. Worked out on every draw from live values, not once after layout: the window's size
-    // and the insets can change while the list stays put (a rotation, insets that arrive a frame
-    // late), and because the draw reads them, it runs again whenever they do.
+    // How much of the list the window insets cover, to keep the bar out of them. Worked out on
+    // every draw from live values, not once after layout: the window's size and the insets can
+    // change while the list stays put (a rotation, insets that arrive a frame late), and because
+    // the draw reads them, it runs again whenever they do.
     fun refreshInsetOverlaps() {
         val bounds = controller.boundsInWindow
         val windowWidth = windowInfo.containerSize.width.toFloat()
         val windowHeight = windowInfo.containerSize.height.toFloat()
-        controller.gestureZones.top = overlapWithStartInset(
-            listStart = bounds.top,
-            listLength = bounds.height,
-            insetLength = gestureInsets.getTop(density).toFloat(),
-        )
-        controller.gestureZones.bottom = overlapWithEndInset(
-            listStart = bounds.top,
-            listLength = bounds.height,
-            windowLength = windowHeight,
-            insetLength = gestureInsets.getBottom(density).toFloat(),
-        )
-        controller.systemBars.left = overlapWithStartInset(
+        controller.insets.left = overlapWithStartInset(
             listStart = bounds.left,
             listLength = bounds.width,
-            insetLength = systemBarInsets.getLeft(density, layoutDirection).toFloat(),
+            insetLength = windowInsets.getLeft(density, layoutDirection).toFloat(),
         )
-        controller.systemBars.top = overlapWithStartInset(
+        controller.insets.top = overlapWithStartInset(
             listStart = bounds.top,
             listLength = bounds.height,
-            insetLength = systemBarInsets.getTop(density).toFloat(),
+            insetLength = windowInsets.getTop(density).toFloat(),
         )
-        controller.systemBars.right = overlapWithEndInset(
+        controller.insets.right = overlapWithEndInset(
             listStart = bounds.left,
             listLength = bounds.width,
             windowLength = windowWidth,
-            insetLength = systemBarInsets.getRight(density, layoutDirection).toFloat(),
+            insetLength = windowInsets.getRight(density, layoutDirection).toFloat(),
         )
-        controller.systemBars.bottom = overlapWithEndInset(
+        controller.insets.bottom = overlapWithEndInset(
             listStart = bounds.top,
             listLength = bounds.height,
             windowLength = windowHeight,
-            insetLength = systemBarInsets.getBottom(density).toFloat(),
+            insetLength = windowInsets.getBottom(density).toFloat(),
         )
     }
 

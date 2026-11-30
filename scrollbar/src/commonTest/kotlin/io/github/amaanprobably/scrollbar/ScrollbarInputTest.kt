@@ -7,6 +7,7 @@ import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import kotlin.math.max
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -48,15 +49,13 @@ private fun config(
     label = null,
     hasMore = false,
     onEdgeChange = null,
-    gestureZones = GestureZoneOverlap().apply {
-        top = zoneTop
-        bottom = zoneBottom
-    },
-    systemBars = SystemBarOverlap().apply {
+    // The default window insets are the union of the gesture zones and the system bars, so each
+    // side is covered by the larger of the two.
+    insets = InsetOverlap().apply {
         left = barLeft
-        top = barTop
+        top = max(zoneTop, barTop)
         right = barRight
-        bottom = barBottom
+        bottom = max(zoneBottom, barBottom)
     },
     listPadding = ListContentPadding().apply {
         start = listStart

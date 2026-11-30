@@ -15,10 +15,13 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.lerp
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.positionInWindow
 import androidx.compose.ui.platform.LocalViewConfiguration
 import androidx.compose.ui.platform.ViewConfiguration
 import androidx.compose.ui.platform.testTag
@@ -522,5 +525,41 @@ class ScrollbarTouchTest {
         }
         waitForIdle()
         assertTrue(probe.labelRequests > 0, "the thumb rests below the list's own top padding")
+    }
+
+    @Test
+    fun customWindowInsetsMoveTheTrackLikeSystemBarsDo() = runComposeUiTest {
+        // An app's own 100 dp bar over the top of the window, passed as window insets. Only the
+        // part the list sits under counts, so where the list lands in the window is measured.
+        val probe = TouchProbe()
+        val listTop = mutableFloatStateOf(0f)
+        setContent {
+            val state = rememberLazyListState()
+            LazyColumn(
+                state = state,
+                modifier = Modifier
+                    .size(300.dp, 600.dp)
+                    .onGloballyPositioned { listTop.floatValue = it.positionInWindow().y }
+                    .testTag(TOUCH_TAG)
+                    .scrollbar(
+                        state,
+                        windowInsets = WindowInsets(top = 100.dp),
+                        style = touchTestStyle,
+                        label = probe.label,
+                    ),
+            ) {
+                items(tenThousandIds.size) { Box(Modifier.fillMaxWidth().height(50.dp)) }
+            }
+        }
+        waitForIdle()
+        onNodeWithTag(TOUCH_TAG).performTouchInput {
+            val covered = (100.dp.toPx() - listTop.floatValue).coerceIn(0f, 100.dp.toPx())
+            val spot = thumbAtTop() + Offset(0f, covered)
+            down(spot)
+            moveTo(spot + Offset(0f, viewConfiguration.touchSlop + 1f))
+            up()
+        }
+        waitForIdle()
+        assertTrue(probe.labelRequests > 0, "the thumb rests below the part of the inset over the list")
     }
 }

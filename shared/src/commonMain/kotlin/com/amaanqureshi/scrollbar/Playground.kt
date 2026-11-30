@@ -82,10 +82,18 @@ private val itemCountOptions = listOf(5, 50, 10_000)
  * - [passPadding]: on, the list's content padding is also passed to the scrollbar; off (the
  *   default), the scrollbar reads it from the list. Toggling it should change nothing, with or
  *   without "Padding", "Insets", "Reverse" and "RTL". Lists and grids only.
+ * - [avoidInsets]: on (the default), the bar keeps clear of the system bars, cutouts and gesture
+ *   zones the list draws behind. Off passes `WindowInsets(0)`: with "Edge-to-edge" on, the bar's
+ *   end then runs under the gesture bar, and in landscape the bar sits under a side navigation bar.
  */
 private data class ScrollbarOptions(
     val passPadding: Boolean = false,
+    val avoidInsets: Boolean = true,
 )
+
+@Composable
+private fun ScrollbarOptions.windowInsets(): WindowInsets =
+    if (avoidInsets) ScrollbarDefaults.windowInsets else WindowInsets(0)
 
 /** Deterministic pseudo-random size, so the demo looks the same on every run. */
 private fun variableSize(index: Int, base: Int, spread: Int): Int = base + (index * 37 % spread)
@@ -224,6 +232,11 @@ private fun Controls(
                 text = "Pass padding",
                 onClick = { onOptions(options.copy(passPadding = !options.passPadding)) },
             )
+            Chip(
+                selected = options.avoidInsets,
+                text = "Avoid insets",
+                onClick = { onOptions(options.copy(avoidInsets = !options.avoidInsets)) },
+            )
         }
     }
 }
@@ -308,7 +321,7 @@ private fun ColumnDemo(
         contentPadding = padding,
         modifier = modifier.scrollbar(
             listState, edge = edge, contentPadding = padding.takeIf { options.passPadding },
-            style = style, label = label,
+            windowInsets = options.windowInsets(), style = style, label = label,
             onEdgeChange = onEdgeChange,
         ),
     ) {
@@ -343,7 +356,7 @@ private fun GridDemo(
         contentPadding = padding,
         modifier = modifier.scrollbar(
             gridState, edge = edge, contentPadding = padding.takeIf { options.passPadding },
-            style = style, label = label,
+            windowInsets = options.windowInsets(), style = style, label = label,
             onEdgeChange = onEdgeChange,
         ),
     ) {
@@ -384,7 +397,7 @@ private fun RowDemo(
         contentPadding = padding,
         modifier = modifier.scrollbar(
             listState, edge = edge, contentPadding = padding.takeIf { options.passPadding },
-            style = style, label = label,
+            windowInsets = options.windowInsets(), style = style, label = label,
             onEdgeChange = onEdgeChange,
         ),
     ) {
