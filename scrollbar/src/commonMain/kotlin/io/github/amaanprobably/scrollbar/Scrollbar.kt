@@ -371,6 +371,13 @@ public class ScrollbarLabelStyle(
     /** Distance between the thumb and the bubble. */
     public val gap: Dp = 8.dp,
 ) {
+    init {
+        requireNotNegative(cornerRadius, "cornerRadius")
+        requireNotNegative(horizontalPadding, "horizontalPadding")
+        requireNotNegative(verticalPadding, "verticalPadding")
+        requireNotNegative(gap, "gap")
+    }
+
     /** A copy with some values changed. */
     public fun copy(
         textStyle: TextStyle = this.textStyle,
@@ -458,6 +465,19 @@ public class ScrollbarStyle internal constructor(
     public val capsuleColor: Color,
     public val trackAppearance: TrackAppearance,
 ) {
+    init {
+        requireNotNegative(thumbThickness, "thumbThickness")
+        requireNotNegative(pressedThumbThickness, "pressedThumbThickness")
+        requireNotNegative(touchTargetThickness, "touchTargetThickness")
+        requireNotNegative(trackPadding, "trackPadding")
+        requireNotNegative(edgePadding, "edgePadding")
+        requireNotNegative(capsuleThickness, "capsuleThickness")
+        requireNotNegative(capsuleExtraLength, "capsuleExtraLength")
+        require(hideDelay >= Duration.ZERO) { "hideDelay must not be negative" }
+        require(fadeInDuration >= Duration.ZERO) { "fadeInDuration must not be negative" }
+        require(fadeOutDuration >= Duration.ZERO) { "fadeOutDuration must not be negative" }
+    }
+
     /**
      * A copy with some values changed, for example the platform's style with your own colors:
      * `ScrollbarDefaults.style().copy(pressedThumbColor = brandColor)`.
@@ -525,6 +545,14 @@ public class ScrollbarStyle internal constructor(
         this === other || other is ScrollbarStyle && comparedValues() == other.comparedValues()
 
     override fun hashCode(): Int = comparedValues().hashCode()
+}
+
+/**
+ * Zero or more, and specified: `Dp.Unspecified` fails too, as it can't be drawn. It's NaN, which
+ * a Dp comparison alone would let through.
+ */
+private fun requireNotNegative(value: Dp, name: String) {
+    require(!value.value.isNaN() && value >= 0.dp) { "$name must be zero or more, was $value" }
 }
 
 /** Where the library is running. Each target sets it in androidMain, iosMain or desktopMain. */

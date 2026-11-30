@@ -2,10 +2,13 @@ package io.github.amaanprobably.scrollbar
 
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.painter.ColorPainter
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
+import kotlin.time.Duration.Companion.milliseconds
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
 import kotlin.test.assertNotEquals
 
 /** Styles compare by value and can be copied with changes, like Compose's own colors classes. */
@@ -58,5 +61,23 @@ class ScrollbarStyleTest {
         assertEquals(Color.Black, copy.bubbleColor)
         assertEquals(original.textStyle, copy.textStyle)
         assertNotEquals(original, copy)
+    }
+
+    @Test
+    fun negativeSizesAndDurationsAreRejected() {
+        assertFailsWith<IllegalArgumentException> { ScrollbarDefaults.style(trackPadding = (-1).dp) }
+        assertFailsWith<IllegalArgumentException> { ScrollbarDefaults.style(edgePadding = (-1).dp) }
+        assertFailsWith<IllegalArgumentException> { ScrollbarDefaults.style(capsuleExtraLength = (-8).dp) }
+        assertFailsWith<IllegalArgumentException> { ScrollbarDefaults.style(thumbThickness = Dp.Unspecified) }
+        assertFailsWith<IllegalArgumentException> { ScrollbarDefaults.style(hideDelay = (-1).milliseconds) }
+        assertFailsWith<IllegalArgumentException> { ScrollbarDefaults.style().copy(pressedThumbThickness = (-2).dp) }
+        assertFailsWith<IllegalArgumentException> { ScrollbarLabelStyle(gap = (-1).dp) }
+    }
+
+    @Test
+    fun zeroIsAllowed() {
+        // A capsule with no thumb inside, a bar flush with the ends: odd, but drawable.
+        ScrollbarDefaults.style(thumbThickness = 0.dp, trackPadding = 0.dp, edgePadding = 0.dp)
+        ScrollbarLabelStyle(gap = 0.dp)
     }
 }
